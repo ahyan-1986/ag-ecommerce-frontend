@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Activity, FileText, Gift, ArrowRight } from 'lucide-react'
+import { Activity, FileText, Gift, ArrowRight, Eye } from 'lucide-react'
 import { walletApi } from '../../api/wallet'
 import { affiliateApi } from '../../api/affiliate'
 import { TierBadge } from '../../components/tier/TierBadge'
+import { BonusStatementDetailModal } from '../../components/bonus/BonusStatementDetailModal'
 
 export default function WalletPage() {
   const [tab, setTab] = useState<'activities' | 'statements'>('activities')
   const [page, setPage] = useState(1)
+  const [selectedStmtId, setSelectedStmtId] = useState<string | null>(null)
 
   const { data: wallet } = useQuery({
     queryKey: ['my-wallet'],
@@ -144,7 +146,8 @@ export default function WalletPage() {
                   <th className="py-3 pr-3 text-right">Team Perf</th>
                   <th className="py-3 pr-3 text-right">BA 3%</th>
                   <th className="py-3 pr-3 text-right">Mentor 1%</th>
-                  <th className="py-3 text-right">Total</th>
+                  <th className="py-3 pr-3 text-right">Total</th>
+                  <th className="py-3 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-orange-50">
@@ -162,13 +165,30 @@ export default function WalletPage() {
                     <td className="py-3.5 pr-3 text-right font-bold text-amber-600">{(st.teamPerfBonus ?? 0).toFixed(2)}</td>
                     <td className="py-3.5 pr-3 text-right font-bold text-rose-600">{(st.baIncentiveBonus ?? 0).toFixed(2)}</td>
                     <td className="py-3.5 pr-3 text-right font-bold text-violet-600">{(st.baMentorshipBonus ?? 0).toFixed(2)}</td>
-                    <td className="py-3.5 text-right font-black text-slate-900">{(st.totalBonus ?? 0).toFixed(2)} pts</td>
+                    <td className="py-3.5 pr-3 text-right font-black text-slate-900">{(st.totalBonus ?? 0).toFixed(2)} pts</td>
+                    <td className="py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedStmtId(st.id)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 text-[#FF5A36] hover:bg-orange-100 font-extrabold text-[11px]"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> Details
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
         </div>
+      )}
+
+      {selectedStmtId && (
+        <BonusStatementDetailModal
+          statementId={selectedStmtId}
+          mode="member"
+          onClose={() => setSelectedStmtId(null)}
+        />
       )}
     </div>
   )

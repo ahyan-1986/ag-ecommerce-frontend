@@ -46,7 +46,7 @@ export function CustomerLayout({ children }: { children: ReactNode }) {
   const loyaltyChildren = [
     { to: '/loyalty', label: isZh ? '积分奖励总览' : 'Loyalty Overview', icon: Gift },
     { to: '/membership', label: isZh ? 'AG 奖励计划（仅会员）' : 'AG Plan (Members Only)', icon: Award },
-    { to: '/referral', label: isZh ? '我的 Ascend 圈层' : 'My Ascend Circle', icon: Users },
+    { to: '/referral', label: isZh ? '我的组织网络树' : 'My Network Tree', icon: Users },
     { to: '/wallet', label: isZh ? '积分明细记录' : 'Recent Loyalty Points Activities', icon: Activity },
     { to: '/withdrawals', label: isZh ? '兑换奖励提现' : 'Redeem Rewards', icon: Banknote },
   ]

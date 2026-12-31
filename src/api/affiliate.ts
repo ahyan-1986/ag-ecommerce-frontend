@@ -95,6 +95,12 @@ export const affiliateApi = {
   myBonusStatements: (params?: { page?: number; pageSize?: number }) =>
     apiClient.get<PaginatedResponse<any>>('/me/bonus/statements', { params }).then((r) => r.data),
 
+  myBonusStatementDetail: (id: string) =>
+    apiClient.get<any>(`/me/bonus/statements/${id}`).then((r) => r.data),
+
+  adminBonusStatementDetail: (id: string) =>
+    apiClient.get<any>(`/admin/bonus/statements/${id}`).then((r) => r.data),
+
   adminRankTrace: (userId: string) =>
     apiClient.get<any>(`/admin/users/${userId}/rank-trace`).then((r) => r.data),
 

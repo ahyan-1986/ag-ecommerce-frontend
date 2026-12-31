@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { ChevronDown, ChevronRight, Users, ShoppingBag, Sparkles } from 'lucide-react'
+import { ChevronDown, ChevronRight, Users, ShoppingBag, Sparkles, ArrowUp, GitBranch, Crosshair } from 'lucide-react'
 import type { MLMTreeNode } from '../../types'
 import { TierBadge } from '../tier/TierBadge'
 
@@ -19,10 +19,14 @@ function TreeNode({
   node,
   depth = 0,
   isLast = false,
+  allowAdminNav = false,
+  onSelectNode,
 }: {
   node: MLMTreeNode
   depth?: number
   isLast?: boolean
+  allowAdminNav?: boolean
+  onSelectNode?: (userId: string) => void
 }) {
   const [expanded, setExpanded] = useState(depth < 3)
   const hasChildren = (node.children?.length || 0) > 0
@@ -54,7 +58,7 @@ function TreeNode({
                 </p>
                 <TierBadge rank={node.memberRank} size="xs" />
                 <span className="px-2 py-0.5 rounded-full bg-orange-100 text-[#E84420] text-[10px] font-black">
-                  {node.level === 0 ? 'YOU' : `L${node.level}`}
+                  {node.level === 0 ? (allowAdminNav ? 'FOCUS' : 'YOU') : `L${node.level}`}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 truncate mt-0.5">
@@ -64,7 +68,7 @@ function TreeNode({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             {node.totalSpend && node.totalSpend > 0 ? (
               <div className="text-right">
                 <p className="text-[10px] font-bold text-slate-400 flex items-center gap-1 justify-end">
@@ -76,10 +80,20 @@ function TreeNode({
             {totalDescendants > 0 && (
               <div className="text-right">
                 <p className="text-[10px] font-bold text-slate-400 flex items-center gap-1 justify-end">
-                  <Users className="w-3 h-3" /> Circle
+                  <Users className="w-3 h-3" /> Network
                 </p>
                 <p className="text-xs font-black text-slate-800">{totalDescendants}</p>
               </div>
+            )}
+            {allowAdminNav && onSelectNode && depth > 0 && (
+              <button
+                type="button"
+                onClick={() => onSelectNode(node.userId)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-[10px] font-extrabold transition"
+                title="Focus tree on this member"
+              >
+                <Crosshair className="w-3 h-3" /> Focus
+              </button>
             )}
             {hasChildren && (
               <button
@@ -103,6 +117,8 @@ function TreeNode({
               node={child}
               depth={depth + 1}
               isLast={idx === node.children.length - 1}
+              allowAdminNav={allowAdminNav}
+              onSelectNode={onSelectNode}
             />
           ))}
         </div>
@@ -111,18 +127,84 @@ function TreeNode({
   )
 }
 
-export function MLMNetworkTree({ root }: { root: MLMTreeNode }) {
+export function MLMNetworkTree({
+  root,
+  allowAdminNav = false,
+  onSelectNode,
+}: {
+  root: MLMTreeNode
+  allowAdminNav?: boolean
+  onSelectNode?: (userId: string) => void
+}) {
   if (!root) {
     return (
       <div className="text-center py-10 text-slate-400 text-sm">
         <Sparkles className="w-8 h-8 mx-auto mb-2 text-orange-300" />
-        No circle members yet.
+        No network members yet.
       </div>
     )
   }
+
+  const uplines = allowAdminNav ? root.uplineChain || [] : []
+  const directParent = uplines.length > 0 ? uplines[uplines.length - 1] : null
+  const topRoot = uplines.length > 0 ? uplines[0] : null
+
   return (
-    <div className="space-y-2">
-      <TreeNode node={root} depth={0} />
+    <div className="space-y-3">
+      {/* Admin-only Upline Navigation Bar (Climb up until Company Root) */}
+      {allowAdminNav && onSelectNode && (
+        <div className="rounded-2xl bg-gradient-to-r from-orange-50/90 via-amber-50/70 to-emerald-50/70 border border-orange-200 p-3.5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-extrabold text-slate-700 flex items-center gap-1.5">
+              <GitBranch className="w-3.5 h-3.5 text-[#FF5A36]" />
+              {uplines.length > 0 ? 'Admin Upline Path (Click any upline to climb up)' : 'Currently at Top Root'}
+            </span>
+            <div className="flex items-center gap-2">
+              {directParent && (
+                <button
+                  type="button"
+                  onClick={() => onSelectNode(directParent.userId)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FF5A36] text-white text-xs font-extrabold hover:bg-[#E84420] transition shadow-sm"
+                >
+                  <ArrowUp className="w-3.5 h-3.5" /> View Upline ({directParent.firstName})
+                </button>
+              )}
+              {topRoot && uplines.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => onSelectNode(topRoot.userId)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white text-[#FF5A36] border border-orange-200 text-xs font-extrabold hover:bg-orange-50 transition"
+                >
+                  Jump to Root ({topRoot.firstName})
+                </button>
+              )}
+            </div>
+          </div>
+
+          {uplines.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              {uplines.map((up, idx) => (
+                <div key={up.userId} className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onSelectNode(up.userId)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-orange-200 hover:border-[#FF5A36] text-slate-700 hover:text-[#FF5A36] font-bold transition"
+                  >
+                    <span>{idx === 0 ? 'Root: ' : ''}{up.firstName} {up.lastName}</span>
+                    <span className="font-mono text-[10px] text-slate-400">({up.memberCode || up.memberRank})</span>
+                  </button>
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                </div>
+              ))}
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FF5A36] text-white font-extrabold">
+                {root.firstName} {root.lastName} ({root.memberCode || root.memberRank})
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      <TreeNode node={root} depth={0} allowAdminNav={allowAdminNav} onSelectNode={onSelectNode} />
     </div>
   )
 }

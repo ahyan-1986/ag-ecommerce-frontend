@@ -13,11 +13,13 @@ import {
   Loader2,
   Search,
   Calendar,
+  Eye,
 } from 'lucide-react'
 import { affiliateApi } from '../../api/affiliate'
 import { usersApi } from '../../api/users'
 import { MLMNetworkTree } from '../../components/ui/MLMNetworkTree'
 import { TierBadge } from '../../components/tier/TierBadge'
+import { BonusStatementDetailModal } from '../../components/bonus/BonusStatementDetailModal'
 
 type Tab = 'bonus-process' | 'settings' | 'commissions' | 'network'
 
@@ -34,6 +36,7 @@ export default function AdminAffiliate() {
   const [includeAllUnbonused, setIncludeAllUnbonused] = useState(true)
   const [ignore7DayHold, setIgnore7DayHold] = useState(true)
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null)
+  const [selectedStmtId, setSelectedStmtId] = useState<string | null>(null)
   const [processFeedback, setProcessFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
 
   const handleRunTypeChange = (nextType: 'daily' | 'monthly') => {
@@ -465,7 +468,8 @@ export default function AdminAffiliate() {
                             <th className="py-2.5 pr-2 text-right">Team</th>
                             <th className="py-2.5 pr-2 text-right">BA 3%</th>
                             <th className="py-2.5 pr-2 text-right">Mentor 1%</th>
-                            <th className="py-2.5 text-right">Total</th>
+                            <th className="py-2.5 pr-2 text-right">Total</th>
+                            <th className="py-2.5 text-right">Details</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-orange-50">
@@ -481,7 +485,16 @@ export default function AdminAffiliate() {
                               <td className="py-2.5 pr-2 text-right font-bold text-amber-600">{(rec.teamPerfBonus ?? 0).toFixed(2)}</td>
                               <td className="py-2.5 pr-2 text-right font-bold text-rose-600">{(rec.baIncentiveBonus ?? 0).toFixed(2)}</td>
                               <td className="py-2.5 pr-2 text-right font-bold text-violet-600">{(rec.baMentorshipBonus ?? 0).toFixed(2)}</td>
-                              <td className="py-2.5 text-right font-black text-slate-900">RM {(rec.totalBonus ?? 0).toFixed(2)}</td>
+                              <td className="py-2.5 pr-2 text-right font-black text-slate-900">RM {(rec.totalBonus ?? 0).toFixed(2)}</td>
+                              <td className="py-2.5 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedStmtId(rec.id)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 text-[#FF5A36] hover:bg-orange-100 font-extrabold text-[11px]"
+                                >
+                                  <Eye className="w-3.5 h-3.5" /> Details
+                                </button>
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -665,12 +678,20 @@ export default function AdminAffiliate() {
           </div>
           <div className="lg:col-span-8 bg-white rounded-3xl border-2 border-orange-100 p-6 shadow-soft">
             {adminTree ? (
-              <MLMNetworkTree root={adminTree} />
+              <MLMNetworkTree root={adminTree} allowAdminNav onSelectNode={(uid) => setTreeUserId(uid)} />
             ) : (
-              <p className="text-sm text-slate-400 text-center py-12">Select a member on the left to inspect their sponsor tree.</p>
+              <p className="text-sm text-slate-400 text-center py-12">Select a member on the left to inspect their sponsor tree (you can click View Upline all the way up to Root).</p>
             )}
           </div>
         </div>
+      )}
+
+      {selectedStmtId && (
+        <BonusStatementDetailModal
+          statementId={selectedStmtId}
+          mode="admin"
+          onClose={() => setSelectedStmtId(null)}
+        />
       )}
     </div>
   )

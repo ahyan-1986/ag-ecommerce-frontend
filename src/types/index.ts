@@ -396,8 +396,17 @@ export interface MLMNetworkStats {
   totalConversions?: number
 }
 
+export interface UplineBreadcrumb {
+  userId: string
+  memberCode?: string
+  firstName: string
+  lastName: string
+  memberRank?: MemberRank
+}
+
 export interface MLMTreeNode {
   userId: string
+  parentId?: string
   memberCode?: string
   firstName: string
   lastName: string
@@ -410,6 +419,7 @@ export interface MLMTreeNode {
   totalOrders: number
   totalSpend?: number
   totalEarned: number
+  uplineChain?: UplineBreadcrumb[]
 }
 
 export interface SponsorInfo {
