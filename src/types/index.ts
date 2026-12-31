@@ -1,5 +1,5 @@
 export type UserRole = 'super_admin' | 'admin' | 'dealer' | 'customer'
-export type MemberRank = 'M' | 'S1' | 'S2' | 'S3'
+export type MemberRank = 'M' | 'BP' | 'BA'
 
 export interface User {
   id: string
@@ -171,6 +171,9 @@ export interface Order {
   orderNo: string
   status: OrderStatus
   totalAmount: number
+  totalBv?: number
+  totalPv?: number
+  isFirstOrder?: boolean
   shippingFee: number
   discountAmount: number
   items: OrderItem[]
@@ -421,10 +424,18 @@ export interface SponsorInfo {
 
 export interface AffiliateSettings {
   id: string
-  commissionRate: number
-  mlmLevelRates: string
-  mlmDepth: number
+  introducerRates?: string
+  repurchaseRates?: string
+  teamPerfGen1Rate?: number
+  teamPerfGen2Rate?: number
+  baIncentiveRate?: number
+  baMentorshipRate?: number
+  brandPartnerMinPv?: number
+  brandAmbassadorMinPv?: number
+  monthlyMinPersonalPv?: number
+  dailySettlementDays?: number
   minPayoutAmt: number
+  withdrawalBelowMinFee?: number
   isActive: boolean
 }
 
@@ -521,9 +532,9 @@ export interface RankRung {
 }
 
 export interface RankRequirement {
-  metric: 'SPENDING_DOWNLINES' | 'COMBINED_SPEND' | 'ONE_STAR_LEGS' | 'TWO_STAR_LEGS' | string
+  metric: 'SINGLE_ORDER_PV' | string
   label: string
-  kind: 'count' | 'money'
+  kind: 'pv' | 'count' | 'money'
   current: number
   target: number
   percent: number
@@ -534,6 +545,9 @@ export interface RankProgressResponse {
   currentRankLabel: string
   nextRank?: MemberRank
   nextRankLabel?: string
+  highestSinglePv?: number
+  monthlyPersonalPv?: number
+  monthlyQualified?: boolean
   rungs: RankRung[]
   requirements: RankRequirement[]
   pendingSettlement: boolean
@@ -573,6 +587,9 @@ export interface WithdrawalInfoResponse {
   availablePoints: number
   minAmount: number
   feeRate: number
+  belowMinFee?: number
+  cutoffSchedule?: string
+  payoutSchedule?: string
   bankName: string
   bankAccountNo: string
   payeeName: string

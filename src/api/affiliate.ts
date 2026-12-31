@@ -50,16 +50,18 @@ export const affiliateApi = {
     apiClient.get<AffiliateSettings>('/admin/affiliate/settings').then((r) => r.data),
 
   updateSettings: (data: {
-    commissionRate?: number
-    mlmLevelRates?: number[]
-    leadershipRates?: Record<string, number>
-    mlmDepth?: number
-    oneStarMinDownlines?: number
-    oneStarMinSpend?: number
-    twoStarMinS1Legs?: number
-    threeStarMinS2Legs?: number
+    introducerRates?: Record<string, number>
+    repurchaseRates?: Record<string, number>
+    teamPerfGen1Rate?: number
+    teamPerfGen2Rate?: number
+    baIncentiveRate?: number
+    baMentorshipRate?: number
+    brandPartnerMinPv?: number
+    brandAmbassadorMinPv?: number
+    monthlyMinPersonalPv?: number
+    dailySettlementDays?: number
     minPayoutAmt?: number
-    withdrawalFeeRate?: number
+    withdrawalBelowMinFee?: number
     isActive?: boolean
   }) => apiClient.put<AffiliateSettings>('/admin/affiliate/settings', data).then((r) => r.data),
 
@@ -79,8 +81,13 @@ export const affiliateApi = {
   getBonusRunDetail: (id: string) =>
     apiClient.get<any>(`/admin/bonus/runs/${id}`).then((r) => r.data),
 
-  calculateDailyBonus: (data: { stmtDate: string; isRerun?: boolean; includeAllUnbonused?: boolean }) =>
-    apiClient.post<any>('/admin/bonus/runs/calculate', data).then((r) => r.data),
+  calculateDailyBonus: (data: {
+    stmtDate: string
+    runType?: 'daily' | 'monthly'
+    isRerun?: boolean
+    includeAllUnbonused?: boolean
+    ignore7DayHold?: boolean
+  }) => apiClient.post<any>('/admin/bonus/runs/calculate', data).then((r) => r.data),
 
   confirmDailyBonus: (id: string) =>
     apiClient.post<any>(`/admin/bonus/runs/${id}/confirm`).then((r) => r.data),

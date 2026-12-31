@@ -63,7 +63,7 @@ export default function LoyaltyOverviewPage() {
             </div>
             <div>
               <h2 className="font-extrabold text-slate-900 text-base">Share Your Ascend Circle Link</h2>
-              <p className="text-xs text-slate-500">Earn 15% Rebate on L1 &amp; L2 orders + Leadership Bonus up to 45%</p>
+              <p className="text-xs text-slate-500">Earn 5%–10% Introducer &amp; Repurchase Incentives, 5%/10% Team Performance, plus 3% BA &amp; 1% Mentorship</p>
             </div>
           </div>
 

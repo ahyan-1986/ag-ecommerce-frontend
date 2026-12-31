@@ -1,4 +1,4 @@
-import { Sparkles, Star, Award, Crown } from 'lucide-react'
+import { Sparkles, Award, Crown } from 'lucide-react'
 import type { MemberRank } from '../../types'
 
 const TIER_CONFIG: Record<
@@ -14,21 +14,23 @@ const TIER_CONFIG: Record<
     classes: 'bg-gradient-to-r from-cyan-50 to-emerald-50 text-teal-700 border border-teal-200',
     icon: Sparkles,
   },
-  S1: {
-    label: 'One Star',
-    classes: 'bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-800 border border-amber-300',
-    icon: Star,
-  },
-  S2: {
-    label: 'Two Star',
-    classes: 'bg-gradient-to-r from-orange-100 via-rose-100 to-pink-100 text-rose-700 border border-rose-300',
+  BP: {
+    label: 'Brand Partner',
+    classes: 'bg-gradient-to-r from-amber-100 via-orange-100 to-rose-100 text-orange-800 border border-orange-300',
     icon: Award,
   },
-  S3: {
-    label: 'Three Star',
-    classes: 'bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400 text-white shadow-sm border border-white/30',
+  BA: {
+    label: 'Brand Ambassador',
+    classes: 'bg-gradient-to-r from-[#FF5A36] via-[#EC4899] to-[#FFB800] text-white shadow-sm border border-white/30',
     icon: Crown,
   },
+}
+
+export function normalizeRank(rank?: MemberRank | string | null): MemberRank {
+  if (!rank) return 'M'
+  if (rank === 'BA' || rank === 'S3') return 'BA'
+  if (rank === 'BP' || rank === 'S1' || rank === 'S2') return 'BP'
+  return 'M'
 }
 
 export function TierBadge({
@@ -38,7 +40,7 @@ export function TierBadge({
   rank?: MemberRank | string | null
   size?: 'xs' | 'sm' | 'md'
 }) {
-  const code = (rank && rank in TIER_CONFIG ? rank : 'M') as MemberRank
+  const code = normalizeRank(rank)
   const cfg = TIER_CONFIG[code]
   const Icon = cfg.icon
   const pad =

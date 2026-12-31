@@ -35,8 +35,8 @@ export function AppHeader() {
         <span className="inline-flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
           {isZh
-            ? '每笔订单赚取 15% 积分回馈 • 分享 2 代好友各赚 15% • 晋升三星领袖享高达 45% 领导奖金！'
-            : 'Earn 15% Loyalty Points on Every Order • Share & Earn 15% Across 2 Levels • Climb to Three Star for 45% Leadership Bonus!'}
+            ? 'AG 官方奖励计划：5%–10% 推荐与复购回馈 • 5%/10% 团队绩效 • 3% 品牌大使奖 + 1% 大使辅导奖！'
+            : 'Official AG Plan: 5%–10% Introducer & Repurchase • 5%/10% Team Performance • 3% Brand Ambassador + 1% Mentorship!'}
         </span>
       </div>
 

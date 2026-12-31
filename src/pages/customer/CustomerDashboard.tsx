@@ -137,32 +137,46 @@ export default function CustomerDashboard() {
         </div>
       </div>
 
-      {/* ── Interactive 4-Rung Rank Progress Tracker (Exact Aameba origin/dev) ─ */}
+      {/* ── Interactive 3-Rung AG Rank Progress Tracker (M -> BP -> BA) ──── */}
       {dash?.rankProgress && (
         <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 sm:p-8 shadow-soft space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-widest text-[#FF5A36] flex items-center gap-1.5">
-                <Award className="w-4 h-4" /> Ascend Tier Journey
+                <Award className="w-4 h-4" /> Official AG Rank Journey
               </p>
               <h2 className="text-xl font-extrabold text-slate-900 mt-0.5">
                 {dash.rankProgress.nextRankLabel
                   ? `Next Milestone: ${dash.rankProgress.nextRankLabel}`
-                  : 'You Have Reached the Top Tier — Three Star!'}
+                  : 'You Have Reached the Top Rank — Brand Ambassador!'}
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowGuide(!showGuide)}
-              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 hover:text-[#FF5A36] bg-orange-50 px-3.5 py-2 rounded-full transition"
-            >
-              How to rank up
-              <ChevronDown className={`w-4 h-4 transition-transform ${showGuide ? 'rotate-180' : ''}`} />
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border ${
+                  dash.rankProgress.monthlyQualified
+                    ? 'bg-emerald-50 text-[#00A37B] border-emerald-200'
+                    : 'bg-amber-50 text-amber-700 border-amber-200'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {dash.rankProgress.monthlyQualified
+                  ? `Monthly Active (${(dash.rankProgress.monthlyPersonalPv ?? 0).toFixed(0)} PV)`
+                  : 'Monthly Status: Need ≥ 1 PV'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowGuide(!showGuide)}
+                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 hover:text-[#FF5A36] bg-orange-50 px-3.5 py-2 rounded-full transition"
+              >
+                How to rank up
+                <ChevronDown className={`w-4 h-4 transition-transform ${showGuide ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
           </div>
 
-          {/* 4-Rung Visual Ladder */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* 3-Rung Visual Ladder (M -> BP -> BA) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {dash.rankProgress.rungs.map((rung, idx) => (
               <div
                 key={rung.code}
@@ -176,7 +190,7 @@ export default function CustomerDashboard() {
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                    Tier {idx + 1}
+                    Rank {idx + 1}
                   </span>
                   {rung.current && (
                     <span className="px-2 py-0.5 rounded-full bg-[#FF5A36] text-white text-[9px] font-black uppercase">
@@ -189,7 +203,7 @@ export default function CustomerDashboard() {
             ))}
           </div>
 
-          {/* Live Requirement Bars (Dual bars for S1, single leg bar for S2/S3) */}
+          {/* Live Single-Order PV Requirement Bar */}
           {dash.rankProgress.requirements.length > 0 && (
             <div className="space-y-4 pt-2">
               {dash.rankProgress.requirements.map((req) => (
@@ -197,7 +211,9 @@ export default function CustomerDashboard() {
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span className="text-slate-700">{req.label}</span>
                     <span className="text-[#FF5A36] font-extrabold">
-                      {req.kind === 'money'
+                      {req.kind === 'pv'
+                        ? `${req.current.toLocaleString('en-MY')} PV / ${req.target.toLocaleString('en-MY')} PV`
+                        : req.kind === 'money'
                         ? `RM ${req.current.toLocaleString('en-MY', { minimumFractionDigits: 2 })} / RM ${req.target.toLocaleString('en-MY')}`
                         : `${req.current} / ${req.target}`}
                       {' '}({req.percent}%)
@@ -217,13 +233,12 @@ export default function CustomerDashboard() {
           {showGuide && (
             <div className="rounded-2xl bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-200/70 p-4 text-xs text-slate-700 space-y-2">
               <p className="font-extrabold text-slate-900 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#FFB800]" /> Tier Qualification Guide
+                <Sparkles className="w-4 h-4 text-[#FFB800]" /> Official AG Single-Order Qualification Guide
               </p>
               <ul className="space-y-1 list-disc list-inside font-medium">
-                <li><strong>Member (M):</strong> Unlocked automatically upon registration &amp; first purchase (15% Self &amp; L1/L2 Rebate).</li>
-                <li><strong>One Star (S1):</strong> Invite 10 direct friends who purchase AND reach RM 8,000 combined direct downline spend (+15% Leadership Bonus).</li>
-                <li><strong>Two Star (S2):</strong> Grow 5 direct legs that each have at least one One Star leader (+30% Leadership Bonus).</li>
-                <li><strong>Three Star (S3):</strong> Grow 5 direct legs that each have at least one Two Star leader (+45% Top Leadership Bonus).</li>
+                <li><strong>Member (M):</strong> 0 – 2,499 PV (5% Introducer &amp; Personal Repurchase Incentive, credited +7 days).</li>
+                <li><strong>Brand Partner (BP):</strong> Single order ≥ 2,500 PV (e.g. 15+1 Free · RM 2,820) — unlocks 8% Introducer/Repurchase + 5%/10% Team Performance (min. 1 PV/mo).</li>
+                <li><strong>Brand Ambassador (BA):</strong> Single order ≥ 10,000 PV (e.g. 54+6 Free · RM 10,152) — unlocks 10% Introducer/Repurchase + 5%/10% Team Perf + 3% BA Incentive + 1% Mentorship (min. 1 PV/mo).</li>
               </ul>
             </div>
           )}
@@ -235,7 +250,7 @@ export default function CustomerDashboard() {
         <div className="flex items-center justify-between mb-5">
           <div>
             <h2 className="text-lg font-extrabold text-slate-900">Recent Orders</h2>
-            <p className="text-xs text-slate-500">Every order earns 15% Loyalty Points on its BV</p>
+            <p className="text-xs text-slate-500">Track your PV &amp; Loyalty Redemption Points on every order</p>
           </div>
           <Link to="/orders" className="text-xs font-extrabold text-[#FF5A36] hover:underline flex items-center gap-1">
             View All <ArrowRight className="w-3.5 h-3.5" />

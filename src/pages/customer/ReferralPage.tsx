@@ -46,8 +46,8 @@ export default function ReferralPage() {
         </h1>
         <p className="text-sm text-slate-500 mt-1">
           {isZh
-            ? '查看您的推荐网络树、好友会员层级，以及 15% 推荐回馈与高达 45% 领袖级差奖金。'
-            : 'Explore your referral circle tree, member tier badges, 15% Rebate Bonus (L0/L1/L2) and Leadership Bonus (up to 45%).'}
+            ? '查看您的推荐网络树与 AG 官方五大奖励：推荐奖 (5-10%)、复购奖 (5-10%)、团队绩效 (5%/10%)、品牌大使奖 (3%) 与大使辅导奖 (1%)。'
+            : 'Explore your referral circle tree and the 5 Official AG Incentives: Introducer (5–10%), Repurchase (5–10%), Team Performance (5%/10%), BA (3%) & Mentorship (1%).'}
         </p>
       </div>
 
@@ -70,6 +70,11 @@ export default function ReferralPage() {
               {copied ? (isZh ? '已复制!' : 'Copied!') : (isZh ? '复制链接' : 'Copy Link')}
             </button>
           </div>
+          <p className="text-[11px] font-semibold text-slate-500">
+            {isZh
+              ? `好友注册时也可直接输入您的手机号 (${user?.phone || '—'}) 或会员编号 (${user?.memberCode || '—'})。`
+              : `Friends can also enter your registered mobile (${user?.phone || '—'}) or Member ID (${user?.memberCode || '—'}) during registration.`}
+          </p>
         </div>
 
         <div className="bg-white rounded-3xl border-2 border-emerald-100 p-6 shadow-soft flex flex-col justify-between">
@@ -90,29 +95,29 @@ export default function ReferralPage() {
         </div>
       </div>
 
-      {/* Aameba RB & LRB Rate Cards */}
+      {/* Official AG 5-Incentive Rate Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-3xl border-2 border-orange-100 p-5 shadow-soft">
           <p className="text-[11px] font-extrabold uppercase text-slate-400">{isZh ? '直推人数 (L1)' : 'Direct Circle (L1)'}</p>
           <p className="text-3xl font-black text-slate-900 mt-1">{stats?.directReferrals ?? 0}</p>
-          <p className="text-xs font-bold text-[#00A37B] mt-1">15% Rebate Bonus (RB)</p>
+          <p className="text-xs font-bold text-[#00A37B] mt-1">Introducer: 5% / 8% / 10%</p>
         </div>
         <div className="bg-white rounded-3xl border-2 border-cyan-100 p-5 shadow-soft">
-          <p className="text-[11px] font-extrabold uppercase text-slate-400">{isZh ? '总圈层人数' : 'Total Circle Size'}</p>
-          <p className="text-3xl font-black text-slate-900 mt-1">{stats?.totalDownline ?? 0}</p>
-          <p className="text-xs font-bold text-cyan-600 mt-1">L0 / L1 / L2 = 15% each</p>
+          <p className="text-[11px] font-extrabold uppercase text-slate-400">{isZh ? '团队绩效 (BP/BA)' : 'Team Performance'}</p>
+          <p className="text-2xl font-black text-slate-900 mt-1.5">5% · 10%</p>
+          <p className="text-xs font-bold text-cyan-600 mt-1">1st Gen 5% • 2nd Gen 10% (Compressed)</p>
         </div>
         <div className="bg-white rounded-3xl border-2 border-amber-100 p-5 shadow-soft">
-          <p className="text-[11px] font-extrabold uppercase text-slate-400">{isZh ? '领袖级差奖 (LRB)' : 'Leadership Bonus (LRB)'}</p>
-          <p className="text-xl font-black text-slate-900 mt-1.5">15% • 30% • 45%</p>
+          <p className="text-[11px] font-extrabold uppercase text-slate-400">{isZh ? '品牌大使与辅导奖' : 'BA & Mentorship'}</p>
+          <p className="text-2xl font-black text-slate-900 mt-1.5">3% + 1%</p>
           <p className="text-xs font-bold text-amber-600 mt-1 flex items-center gap-1">
-            <Crown className="w-3.5 h-3.5" /> S1 / S2 / S3 Differential
+            <Crown className="w-3.5 h-3.5" /> 3% Breakaway • 1% 1st-Gen BA
           </p>
         </div>
         <div className="bg-white rounded-3xl border-2 border-emerald-100 p-5 shadow-soft">
           <p className="text-[11px] font-extrabold uppercase text-slate-400">{isZh ? '累计获得奖金' : 'Total Bonus Earned'}</p>
           <p className="text-3xl font-black text-[#00A37B] mt-1">{(stats?.totalEarned ?? 0).toFixed(2)} pts</p>
-          <p className="text-xs font-bold text-slate-400 mt-1">1 pt = RM 1.00</p>
+          <p className="text-xs font-bold text-slate-400 mt-1">Daily +7d • Monthly 5th</p>
         </div>
       </div>
 

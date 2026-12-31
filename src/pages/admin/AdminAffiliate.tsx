@@ -25,13 +25,21 @@ export default function AdminAffiliate() {
   const qc = useQueryClient()
   const [tab, setTab] = useState<Tab>('bonus-process')
 
-  // ── Daily Bonus Process Runner State ───────────────────────────────────────
+  // ── AG Daily (+7d) & Monthly (5th) Bonus Process State ─────────────────────
   const todayStr = new Date().toISOString().slice(0, 10)
+  const thisMonthStr = todayStr.slice(0, 7)
+  const [runType, setRunType] = useState<'daily' | 'monthly'>('daily')
   const [stmtDate, setStmtDate] = useState(todayStr)
   const [isRerun, setIsRerun] = useState(false)
   const [includeAllUnbonused, setIncludeAllUnbonused] = useState(true)
+  const [ignore7DayHold, setIgnore7DayHold] = useState(true)
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null)
   const [processFeedback, setProcessFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+
+  const handleRunTypeChange = (nextType: 'daily' | 'monthly') => {
+    setRunType(nextType)
+    setStmtDate(nextType === 'monthly' ? thisMonthStr : todayStr)
+  }
 
   const { data: runsData, isLoading: runsLoading } = useQuery({
     queryKey: ['admin-bonus-runs'],
@@ -48,12 +56,19 @@ export default function AdminAffiliate() {
   })
 
   const calcMut = useMutation({
-    mutationFn: () => affiliateApi.calculateDailyBonus({ stmtDate, isRerun, includeAllUnbonused }),
+    mutationFn: () =>
+      affiliateApi.calculateDailyBonus({
+        stmtDate,
+        runType,
+        isRerun,
+        includeAllUnbonused,
+        ignore7DayHold,
+      }),
     onSuccess: (res) => {
       setSelectedRunId(res.run.id)
       setProcessFeedback({
         type: 'ok',
-        text: `Calculated statement ${res.run.stmtDate}: ${res.run.earnerCount} earner(s), ${res.run.totalBonusPayout.toFixed(2)} pts ready for review & confirmation.`,
+        text: `Calculated ${res.run.runType.toUpperCase()} statement ${res.run.stmtDate}: ${res.run.earnerCount} earner(s), RM ${res.run.totalBonusPayout.toFixed(2)} ready for review & confirmation.`,
       })
       qc.invalidateQueries({ queryKey: ['admin-bonus-runs'] })
       qc.invalidateQueries({ queryKey: ['admin-bonus-run-detail', res.run.id] })
@@ -68,7 +83,7 @@ export default function AdminAffiliate() {
     onSuccess: (res) => {
       setProcessFeedback({
         type: 'ok',
-        text: `Confirmed statement ${res.run.stmtDate}! Loyalty Points credited to all earners and locked.`,
+        text: `Confirmed ${res.run.runType.toUpperCase()} statement ${res.run.stmtDate}! Incentives credited to all earner wallets and locked.`,
       })
       qc.invalidateQueries({ queryKey: ['admin-bonus-runs'] })
       qc.invalidateQueries({ queryKey: ['admin-bonus-run-detail', res.run.id] })
@@ -78,63 +93,74 @@ export default function AdminAffiliate() {
     },
   })
 
-  // ── MLM Settings State ─────────────────────────────────────────────────────
+  // ── Official AG Compensation Plan Settings State ───────────────────────────
   const { data: settings } = useQuery({
     queryKey: ['admin-affiliate-settings'],
     queryFn: affiliateApi.getSettings,
     enabled: tab === 'settings',
   })
-  const [rbL0, setRbL0] = useState(15)
-  const [rbL1, setRbL1] = useState(15)
-  const [rbL2, setRbL2] = useState(15)
-  const [lrbS1, setLrbS1] = useState(15)
-  const [lrbS2, setLrbS2] = useState(30)
-  const [lrbS3, setLrbS3] = useState(45)
-  const [minDownlines, setMinDownlines] = useState(10)
-  const [minSpend, setMinSpend] = useState(8000)
-  const [minS1Legs, setMinS1Legs] = useState(5)
-  const [minS2Legs, setMinS2Legs] = useState(5)
-  const [minPayout, setMinPayout] = useState(50)
-  const [feeRate, setFeeRate] = useState(0)
+
+  const [introM, setIntroM] = useState(5)
+  const [introBP, setIntroBP] = useState(8)
+  const [introBA, setIntroBA] = useState(10)
+  const [repM, setRepM] = useState(5)
+  const [repBP, setRepBP] = useState(8)
+  const [repBA, setRepBA] = useState(10)
+  const [teamGen1, setTeamGen1] = useState(5)
+  const [teamGen2, setTeamGen2] = useState(10)
+  const [baRate, setBaRate] = useState(3)
+  const [mentorRate, setMentorRate] = useState(1)
+  const [bpMinPV, setBpMinPV] = useState(2500)
+  const [baMinPV, setBaMinPV] = useState(10000)
+  const [monthlyMinPV, setMonthlyMinPV] = useState(1)
+  const [holdDays, setHoldDays] = useState(7)
+  const [minPayout, setMinPayout] = useState(100)
+  const [belowMinFee, setBelowMinFee] = useState(2.5)
   const [isActive, setIsActive] = useState(true)
   const [savedMsg, setSavedMsg] = useState(false)
 
   useEffect(() => {
     if (!settings) return
     setIsActive(settings.isActive)
-    setMinPayout(settings.minPayoutAmt ?? 50)
-    const sAny = settings as any
-    if (sAny.oneStarMinDownlines) setMinDownlines(sAny.oneStarMinDownlines)
-    if (sAny.oneStarMinSpend) setMinSpend(sAny.oneStarMinSpend)
-    if (sAny.twoStarMinS1Legs) setMinS1Legs(sAny.twoStarMinS1Legs)
-    if (sAny.threeStarMinS2Legs) setMinS2Legs(sAny.threeStarMinS2Legs)
-    if (sAny.withdrawalFeeRate !== undefined) setFeeRate(sAny.withdrawalFeeRate)
+    if (settings.minPayoutAmt) setMinPayout(settings.minPayoutAmt)
+    if (settings.withdrawalBelowMinFee !== undefined) setBelowMinFee(settings.withdrawalBelowMinFee)
+    if (settings.teamPerfGen1Rate) setTeamGen1(settings.teamPerfGen1Rate)
+    if (settings.teamPerfGen2Rate) setTeamGen2(settings.teamPerfGen2Rate)
+    if (settings.baIncentiveRate) setBaRate(settings.baIncentiveRate)
+    if (settings.baMentorshipRate) setMentorRate(settings.baMentorshipRate)
+    if (settings.brandPartnerMinPv) setBpMinPV(settings.brandPartnerMinPv)
+    if (settings.brandAmbassadorMinPv) setBaMinPV(settings.brandAmbassadorMinPv)
+    if (settings.monthlyMinPersonalPv) setMonthlyMinPV(settings.monthlyMinPersonalPv)
+    if (settings.dailySettlementDays !== undefined) setHoldDays(settings.dailySettlementDays)
     try {
-      const rb = JSON.parse(settings.mlmLevelRates)
-      if (Array.isArray(rb) && rb.length >= 3) {
-        setRbL0(rb[0]); setRbL1(rb[1]); setRbL2(rb[2])
-      }
+      const ir = JSON.parse(settings.introducerRates || '{}')
+      if (ir.M !== undefined) setIntroM(ir.M)
+      if (ir.BP !== undefined) setIntroBP(ir.BP)
+      if (ir.BA !== undefined) setIntroBA(ir.BA)
     } catch { /* defaults */ }
     try {
-      const lrb = JSON.parse(sAny.leadershipRates || '{}')
-      if (lrb.S1 !== undefined) setLrbS1(lrb.S1)
-      if (lrb.S2 !== undefined) setLrbS2(lrb.S2)
-      if (lrb.S3 !== undefined) setLrbS3(lrb.S3)
+      const rr = JSON.parse(settings.repurchaseRates || '{}')
+      if (rr.M !== undefined) setRepM(rr.M)
+      if (rr.BP !== undefined) setRepBP(rr.BP)
+      if (rr.BA !== undefined) setRepBA(rr.BA)
     } catch { /* defaults */ }
   }, [settings])
 
   const saveSettingsMut = useMutation({
     mutationFn: () =>
       affiliateApi.updateSettings({
-        mlmLevelRates: [rbL0, rbL1, rbL2],
-        leadershipRates: { S1: lrbS1, S2: lrbS2, S3: lrbS3 },
-        mlmDepth: 3,
-        oneStarMinDownlines: minDownlines,
-        oneStarMinSpend: minSpend,
-        twoStarMinS1Legs: minS1Legs,
-        threeStarMinS2Legs: minS2Legs,
+        introducerRates: { M: introM, BP: introBP, BA: introBA },
+        repurchaseRates: { M: repM, BP: repBP, BA: repBA },
+        teamPerfGen1Rate: teamGen1,
+        teamPerfGen2Rate: teamGen2,
+        baIncentiveRate: baRate,
+        baMentorshipRate: mentorRate,
+        brandPartnerMinPv: bpMinPV,
+        brandAmbassadorMinPv: baMinPV,
+        monthlyMinPersonalPv: monthlyMinPV,
+        dailySettlementDays: holdDays,
         minPayoutAmt: minPayout,
-        withdrawalFeeRate: feeRate,
+        withdrawalBelowMinFee: belowMinFee,
         isActive,
       }),
     onSuccess: () => {
@@ -166,9 +192,9 @@ export default function AdminAffiliate() {
   })
 
   const tabs: { id: Tab; label: string; icon: typeof Play }[] = [
-    { id: 'bonus-process', label: 'Daily Bonus Process', icon: Play },
-    { id: 'settings', label: 'RB / LRB & Rank Rules', icon: Settings2 },
-    { id: 'commissions', label: 'Bonus Ledger', icon: ListChecks },
+    { id: 'bonus-process', label: 'Daily & Monthly Bonus Process', icon: Play },
+    { id: 'settings', label: 'AG Plan Rules & Rates', icon: Settings2 },
+    { id: 'commissions', label: 'Incentive Ledger', icon: ListChecks },
     { id: 'network', label: 'Network Tree', icon: Network },
   ]
 
@@ -176,10 +202,10 @@ export default function AdminAffiliate() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-widest text-[#FF5A36]">Aameba-Aligned Engine</p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">MLM &amp; Bonus Process Center</h1>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-[#FF5A36]">Official AG Compensation Engine</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">AG Bonus Process Center</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Calculate daily Rebate (RB) &amp; Leadership (LRB) runs, observe execution logs, and confirm payouts.
+            Run Daily (+7d Introducer &amp; Repurchase) and Monthly (5th Team Performance, BA 3%, Mentorship 1%) cycles, inspect logs, and confirm payouts.
           </p>
         </div>
       </div>
@@ -202,7 +228,7 @@ export default function AdminAffiliate() {
         ))}
       </div>
 
-      {/* ── TAB 1: DAILY BONUS PROCESS RUNNER & OBSERVER ──────────────────── */}
+      {/* ── TAB 1: DAILY & MONTHLY BONUS PROCESS RUNNER & OBSERVER ────────── */}
       {tab === 'bonus-process' && (
         <div className="space-y-6">
           {processFeedback && (
@@ -220,31 +246,67 @@ export default function AdminAffiliate() {
 
           {/* Runner Control Bar */}
           <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 shadow-soft space-y-4">
-            <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#FFB800]" /> Run Daily Bonus Calculation (ProcessBonusDailyCalc)
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#FFB800]" /> Run AG Bonus Calculation
+              </h2>
+              <div className="flex gap-1.5 bg-orange-50 p-1 rounded-2xl border border-orange-100">
+                <button
+                  type="button"
+                  onClick={() => handleRunTypeChange('daily')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                    runType === 'daily' ? 'bg-[#FF5A36] text-white' : 'text-slate-600 hover:text-[#FF5A36]'
+                  }`}
+                >
+                  Daily (+7d: Introducer &amp; Repurchase)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRunTypeChange('monthly')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                    runType === 'monthly' ? 'bg-violet-600 text-white' : 'text-slate-600 hover:text-violet-600'
+                  }`}
+                >
+                  Monthly (5th: Team Perf + BA 3% + Mentor 1%)
+                </button>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-3">
                 <label className="label flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#FF5A36]" /> Statement Date
+                  <Calendar className="w-3.5 h-3.5 text-[#FF5A36]" /> {runType === 'monthly' ? 'Bonus Month' : 'Statement Date'}
                 </label>
                 <input
-                  type="date"
+                  type={runType === 'monthly' ? 'month' : 'date'}
                   value={stmtDate}
                   onChange={(e) => setStmtDate(e.target.value)}
                   className="input"
                 />
               </div>
               <div className="md:col-span-5 flex flex-wrap items-center gap-4 pb-2.5">
-                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={includeAllUnbonused}
-                    onChange={(e) => setIncludeAllUnbonused(e.target.checked)}
-                    className="rounded border-orange-300 text-[#FF5A36]"
-                  />
-                  Include all unbonused paid orders
-                </label>
+                {runType === 'daily' && (
+                  <>
+                    <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={includeAllUnbonused}
+                        onChange={(e) => setIncludeAllUnbonused(e.target.checked)}
+                        className="rounded border-orange-300 text-[#FF5A36]"
+                      />
+                      All unbonused paid orders
+                    </label>
+                    <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={ignore7DayHold}
+                        onChange={(e) => setIgnore7DayHold(e.target.checked)}
+                        className="rounded border-orange-300 text-[#FF5A36]"
+                      />
+                      Ignore +7d hold (Demo)
+                    </label>
+                  </>
+                )}
                 <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                   <input
                     type="checkbox"
@@ -265,7 +327,7 @@ export default function AdminAffiliate() {
                   className="btn-primary !py-3 !px-5 !text-xs flex-1"
                 >
                   {calcMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : isRerun ? <RotateCcw className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                  {isRerun ? 'Rerun Bonus' : 'Calculate Bonus'}
+                  {isRerun ? `Rerun ${runType === 'monthly' ? 'Monthly' : 'Daily'}` : `Calculate ${runType === 'monthly' ? 'Monthly' : 'Daily'} Bonus`}
                 </button>
               </div>
             </div>
@@ -280,7 +342,7 @@ export default function AdminAffiliate() {
               ) : !runsData?.items?.length ? (
                 <p className="text-xs text-slate-400 py-6 text-center">No bonus runs yet. Click Calculate Bonus above.</p>
               ) : (
-                <div className="space-y-2 max-h-[520px] overflow-y-auto">
+                <div className="space-y-2 max-h-[540px] overflow-y-auto">
                   {runsData.items.map((r: any) => (
                     <button
                       key={r.id}
@@ -291,8 +353,13 @@ export default function AdminAffiliate() {
                           : 'border-slate-100 hover:border-orange-200 bg-white'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-black text-slate-900">{r.stmtDate}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono text-xs font-black text-slate-900">{r.stmtDate}</span>
+                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${r.runType === 'monthly' ? 'bg-violet-100 text-violet-700' : 'bg-orange-100 text-[#E84420]'}`}>
+                            {r.runType || 'daily'}
+                          </span>
+                        </div>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
                             r.status === 'confirmed'
@@ -304,8 +371,8 @@ export default function AdminAffiliate() {
                         </span>
                       </div>
                       <div className="mt-1.5 flex items-center justify-between text-[11px] font-bold text-slate-500">
-                        <span>{r.earnerCount} earners • BV {r.totalBv.toFixed(0)}</span>
-                        <span className="text-[#FF5A36] font-black">{r.totalBonusPayout.toFixed(2)} pts</span>
+                        <span>{r.earnerCount} earners • PV {(r.totalPv || r.totalBv || 0).toFixed(0)}</span>
+                        <span className="text-[#FF5A36] font-black">RM {(r.totalBonusPayout || 0).toFixed(2)}</span>
                       </div>
                     </button>
                   ))}
@@ -313,16 +380,15 @@ export default function AdminAffiliate() {
               )}
             </div>
 
-            {/* Selected Run Observer (Summary + Live Process Logs + Member Breakdown) */}
+            {/* Selected Run Observer */}
             <div className="lg:col-span-8 space-y-5">
               {runDetail ? (
                 <>
-                  {/* KPI Summary + Confirm Button */}
                   <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 shadow-soft space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                          Statement Date: {runDetail.run.stmtDate}
+                          {(runDetail.run.runType || 'daily').toUpperCase()} Statement: {runDetail.run.stmtDate}
                         </p>
                         <h3 className="text-lg font-extrabold text-slate-900">
                           Status:{' '}
@@ -338,30 +404,32 @@ export default function AdminAffiliate() {
                           className="btn-mint !py-2.5 !px-5 !text-xs"
                         >
                           <CheckCircle2 className="w-4 h-4" />
-                          {confirmMut.isPending ? 'Crediting Wallets...' : 'Confirm & Credit Loyalty Wallets'}
+                          {confirmMut.isPending ? 'Crediting Wallets...' : 'Confirm & Credit Wallets'}
                         </button>
                       )}
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                       {[
-                        { label: 'Company Sales', val: `RM ${runDetail.run.totalCompanySales.toFixed(2)}` },
-                        { label: 'Total BV', val: runDetail.run.totalBv.toFixed(2) },
-                        { label: 'Rebate Bonus (RB)', val: `${runDetail.run.totalRebateBonus.toFixed(2)} pts` },
-                        { label: 'Leadership (LRB)', val: `${runDetail.run.totalLeadershipBonus.toFixed(2)} pts` },
+                        { label: 'Total PV', val: (runDetail.run.totalPv || runDetail.run.totalBv || 0).toFixed(0) },
+                        { label: 'Introducer', val: `RM ${(runDetail.run.totalIntroducerBonus ?? 0).toFixed(2)}` },
+                        { label: 'Repurchase', val: `RM ${(runDetail.run.totalRepurchaseBonus ?? 0).toFixed(2)}` },
+                        { label: 'Team Perf', val: `RM ${(runDetail.run.totalTeamPerfBonus ?? 0).toFixed(2)}` },
+                        { label: 'BA 3%', val: `RM ${(runDetail.run.totalBaIncentiveBonus ?? 0).toFixed(2)}` },
+                        { label: 'Mentor 1%', val: `RM ${(runDetail.run.totalBaMentorshipBonus ?? 0).toFixed(2)}` },
                       ].map((m) => (
-                        <div key={m.label} className="rounded-2xl bg-orange-50/60 border border-orange-100 p-3.5">
+                        <div key={m.label} className="rounded-2xl bg-orange-50/60 border border-orange-100 p-3">
                           <p className="text-[10px] font-extrabold uppercase text-slate-400">{m.label}</p>
-                          <p className="text-base font-black text-slate-900 mt-1">{m.val}</p>
+                          <p className="text-sm font-black text-slate-900 mt-1">{m.val}</p>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Step-by-step Bonus Process Log Observer */}
+                  {/* Execution Logs */}
                   <div className="bg-white rounded-3xl border-2 border-emerald-100 p-6 shadow-soft space-y-3">
                     <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                      <Terminal className="w-4 h-4 text-[#00A37B]" /> Bonus Process Execution &amp; Payout Summary Logs
+                      <Terminal className="w-4 h-4 text-[#00A37B]" /> AG Bonus Engine Execution Logs
                     </h3>
                     <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 font-mono text-[11px] text-slate-700 space-y-1 max-h-64 overflow-y-auto">
                       {(runDetail.logs || []).map((line: string, idx: number) => (
@@ -370,7 +438,7 @@ export default function AdminAffiliate() {
                           className={
                             line.includes('====')
                               ? 'font-extrabold text-[#FF5A36] pt-1'
-                              : line.includes('CONFIRM COMPLETE') || line.includes('Step 7/7')
+                              : line.includes('CONFIRM COMPLETE') || line.includes('DONE')
                               ? 'font-extrabold text-[#00A37B]'
                               : ''
                           }
@@ -381,39 +449,39 @@ export default function AdminAffiliate() {
                     </div>
                   </div>
 
-                  {/* Per-Member Daily Bonus Statement Table */}
+                  {/* Member Breakdown Table */}
                   <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 shadow-soft space-y-3">
                     <h3 className="text-sm font-extrabold text-slate-900">
-                      Member Daily Bonus Statements ({runDetail.records?.length || 0})
+                      Member Incentive Statements ({runDetail.records?.length || 0})
                     </h3>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
                           <tr className="border-b border-orange-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                            <th className="py-2.5 pr-3">Member</th>
-                            <th className="py-2.5 pr-3">Rank</th>
-                            <th className="py-2.5 pr-3 text-right">PBV</th>
-                            <th className="py-2.5 pr-3 text-right">GBV</th>
-                            <th className="py-2.5 pr-3 text-right">RB (pts)</th>
-                            <th className="py-2.5 pr-3 text-right">LRB (pts)</th>
-                            <th className="py-2.5 text-right">Total Payout</th>
+                            <th className="py-2.5 pr-2">Member</th>
+                            <th className="py-2.5 pr-2">Rank</th>
+                            <th className="py-2.5 pr-2 text-right">Intro</th>
+                            <th className="py-2.5 pr-2 text-right">Repurch</th>
+                            <th className="py-2.5 pr-2 text-right">Team</th>
+                            <th className="py-2.5 pr-2 text-right">BA 3%</th>
+                            <th className="py-2.5 pr-2 text-right">Mentor 1%</th>
+                            <th className="py-2.5 text-right">Total</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-orange-50">
                           {(runDetail.records || []).map((rec: any) => (
                             <tr key={rec.id} className="hover:bg-orange-50/40">
-                              <td className="py-2.5 pr-3">
+                              <td className="py-2.5 pr-2">
                                 <p className="font-extrabold text-slate-900">{rec.memberName}</p>
                                 <p className="font-mono text-[10px] text-slate-400">{rec.memberCode}</p>
                               </td>
-                              <td className="py-2.5 pr-3">
-                                <TierBadge rank={rec.highestRank} size="xs" />
-                              </td>
-                              <td className="py-2.5 pr-3 text-right font-semibold text-slate-600">{rec.pbv.toFixed(2)}</td>
-                              <td className="py-2.5 pr-3 text-right font-semibold text-slate-600">{rec.gbv.toFixed(2)}</td>
-                              <td className="py-2.5 pr-3 text-right font-bold text-[#00A37B]">{rec.rebateBonus.toFixed(2)}</td>
-                              <td className="py-2.5 pr-3 text-right font-bold text-violet-600">{rec.leadershipBonus.toFixed(2)}</td>
-                              <td className="py-2.5 text-right font-black text-slate-900">{rec.totalBonus.toFixed(2)} pts</td>
+                              <td className="py-2.5 pr-2"><TierBadge rank={rec.highestRank} size="xs" /></td>
+                              <td className="py-2.5 pr-2 text-right font-bold text-[#00A37B]">{(rec.introducerBonus ?? 0).toFixed(2)}</td>
+                              <td className="py-2.5 pr-2 text-right font-bold text-cyan-600">{(rec.repurchaseBonus ?? 0).toFixed(2)}</td>
+                              <td className="py-2.5 pr-2 text-right font-bold text-amber-600">{(rec.teamPerfBonus ?? 0).toFixed(2)}</td>
+                              <td className="py-2.5 pr-2 text-right font-bold text-rose-600">{(rec.baIncentiveBonus ?? 0).toFixed(2)}</td>
+                              <td className="py-2.5 pr-2 text-right font-bold text-violet-600">{(rec.baMentorshipBonus ?? 0).toFixed(2)}</td>
+                              <td className="py-2.5 text-right font-black text-slate-900">RM {(rec.totalBonus ?? 0).toFixed(2)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -423,7 +491,7 @@ export default function AdminAffiliate() {
                 </>
               ) : (
                 <div className="bg-white rounded-3xl border-2 border-dashed border-orange-200 p-12 text-center text-sm font-bold text-slate-400">
-                  Select a bonus run on the left or click &ldquo;Calculate Bonus&rdquo; to observe the full Aameba bonus process.
+                  Select a bonus run on the left or click &ldquo;Calculate Bonus&rdquo; above.
                 </div>
               )}
             </div>
@@ -431,11 +499,11 @@ export default function AdminAffiliate() {
         </div>
       )}
 
-      {/* ── TAB 2: RB / LRB & RANK CONFIGURATION ──────────────────────────── */}
+      {/* ── TAB 2: OFFICIAL AG PLAN CONFIGURATION ─────────────────────────── */}
       {tab === 'settings' && (
         <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 sm:p-8 shadow-soft space-y-6 max-w-4xl">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900">Aameba-Aligned Bonus &amp; Rank Rules</h2>
+            <h2 className="text-lg font-extrabold text-slate-900">Official AG Compensation Plan Parameters</h2>
             {savedMsg && (
               <span className="text-xs font-extrabold text-[#00A37B] bg-emerald-50 px-3 py-1 rounded-full">
                 Saved successfully!
@@ -445,77 +513,94 @@ export default function AdminAffiliate() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="label">Rebate L0 Self (% of BV)</label>
-              <input type="number" value={rbL0} onChange={(e) => setRbL0(Number(e.target.value))} className="input" />
+              <label className="label">Introducer — Member (%)</label>
+              <input type="number" step="0.5" value={introM} onChange={(e) => setIntroM(Number(e.target.value))} className="input" />
             </div>
             <div>
-              <label className="label">Rebate L1 Sponsor (% of BV)</label>
-              <input type="number" value={rbL1} onChange={(e) => setRbL1(Number(e.target.value))} className="input" />
+              <label className="label">Introducer — Brand Partner (%)</label>
+              <input type="number" step="0.5" value={introBP} onChange={(e) => setIntroBP(Number(e.target.value))} className="input" />
             </div>
             <div>
-              <label className="label">Rebate L2 Upline (% of BV)</label>
-              <input type="number" value={rbL2} onChange={(e) => setRbL2(Number(e.target.value))} className="input" />
-            </div>
-
-            <div>
-              <label className="label">Leadership S1 Rate (%)</label>
-              <input type="number" value={lrbS1} onChange={(e) => setLrbS1(Number(e.target.value))} className="input" />
-            </div>
-            <div>
-              <label className="label">Leadership S2 Rate (%)</label>
-              <input type="number" value={lrbS2} onChange={(e) => setLrbS2(Number(e.target.value))} className="input" />
-            </div>
-            <div>
-              <label className="label">Leadership S3 Rate (%)</label>
-              <input type="number" value={lrbS3} onChange={(e) => setLrbS3(Number(e.target.value))} className="input" />
+              <label className="label">Introducer — Brand Ambassador (%)</label>
+              <input type="number" step="0.5" value={introBA} onChange={(e) => setIntroBA(Number(e.target.value))} className="input" />
             </div>
 
             <div>
-              <label className="label">One Star Min Spending Downlines</label>
-              <input type="number" value={minDownlines} onChange={(e) => setMinDownlines(Number(e.target.value))} className="input" />
+              <label className="label">Repurchase — Member (%)</label>
+              <input type="number" step="0.5" value={repM} onChange={(e) => setRepM(Number(e.target.value))} className="input" />
             </div>
             <div>
-              <label className="label">One Star Min Combined Spend (RM)</label>
-              <input type="number" value={minSpend} onChange={(e) => setMinSpend(Number(e.target.value))} className="input" />
+              <label className="label">Repurchase — Brand Partner (%)</label>
+              <input type="number" step="0.5" value={repBP} onChange={(e) => setRepBP(Number(e.target.value))} className="input" />
             </div>
             <div>
-              <label className="label">Two Star Min S1 Legs</label>
-              <input type="number" value={minS1Legs} onChange={(e) => setMinS1Legs(Number(e.target.value))} className="input" />
+              <label className="label">Repurchase — Brand Ambassador (%)</label>
+              <input type="number" step="0.5" value={repBA} onChange={(e) => setRepBA(Number(e.target.value))} className="input" />
+            </div>
+
+            <div>
+              <label className="label">Team Perf 1st Gen (%)</label>
+              <input type="number" step="0.5" value={teamGen1} onChange={(e) => setTeamGen1(Number(e.target.value))} className="input" />
             </div>
             <div>
-              <label className="label">Three Star Min S2 Legs</label>
-              <input type="number" value={minS2Legs} onChange={(e) => setMinS2Legs(Number(e.target.value))} className="input" />
+              <label className="label">Team Perf 2nd Gen (%)</label>
+              <input type="number" step="0.5" value={teamGen2} onChange={(e) => setTeamGen2(Number(e.target.value))} className="input" />
             </div>
             <div>
-              <label className="label">Min Withdrawal (Points)</label>
+              <label className="label">BA Breakaway Incentive (%)</label>
+              <input type="number" step="0.5" value={baRate} onChange={(e) => setBaRate(Number(e.target.value))} className="input" />
+            </div>
+
+            <div>
+              <label className="label">Ambassador Mentorship (%)</label>
+              <input type="number" step="0.5" value={mentorRate} onChange={(e) => setMentorRate(Number(e.target.value))} className="input" />
+            </div>
+            <div>
+              <label className="label">BP Single-Order Min PV</label>
+              <input type="number" value={bpMinPV} onChange={(e) => setBpMinPV(Number(e.target.value))} className="input" />
+            </div>
+            <div>
+              <label className="label">BA Single-Order Min PV</label>
+              <input type="number" value={baMinPV} onChange={(e) => setBaMinPV(Number(e.target.value))} className="input" />
+            </div>
+
+            <div>
+              <label className="label">Monthly Min Personal PV</label>
+              <input type="number" value={monthlyMinPV} onChange={(e) => setMonthlyMinPV(Number(e.target.value))} className="input" />
+            </div>
+            <div>
+              <label className="label">Daily Settlement Hold (Days)</label>
+              <input type="number" value={holdDays} onChange={(e) => setHoldDays(Number(e.target.value))} className="input" />
+            </div>
+            <div>
+              <label className="label">Standard Min Withdrawal (RM)</label>
               <input type="number" value={minPayout} onChange={(e) => setMinPayout(Number(e.target.value))} className="input" />
             </div>
             <div>
-              <label className="label">Withdrawal Fee Rate (%)</label>
-              <input type="number" step="0.1" value={feeRate} onChange={(e) => setFeeRate(Number(e.target.value))} className="input" />
+              <label className="label">Below-Min Admin Fee (RM)</label>
+              <input type="number" step="0.5" value={belowMinFee} onChange={(e) => setBelowMinFee(Number(e.target.value))} className="input" />
             </div>
           </div>
 
           <button onClick={() => saveSettingsMut.mutate()} disabled={saveSettingsMut.isPending} className="btn-primary !px-8">
-            {saveSettingsMut.isPending ? 'Saving...' : 'Save Bonus Configuration'}
+            {saveSettingsMut.isPending ? 'Saving...' : 'Save AG Plan Settings'}
           </button>
         </div>
       )}
 
-      {/* ── TAB 3: BONUS LEDGER ───────────────────────────────────────────── */}
+      {/* ── TAB 3: INCENTIVE LEDGER ───────────────────────────────────────── */}
       {tab === 'commissions' && (
         <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 shadow-soft overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-orange-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                 <th className="py-3 pr-3">Date</th>
-                <th className="py-3 pr-3">Order No.</th>
+                <th className="py-3 pr-3">Ref / Order No.</th>
                 <th className="py-3 pr-3">Earner</th>
-                <th className="py-3 pr-3">Type</th>
-                <th className="py-3 pr-3">Level</th>
-                <th className="py-3 pr-3 text-right">Order BV</th>
+                <th className="py-3 pr-3">Incentive Type</th>
+                <th className="py-3 pr-3 text-right">Basis PV</th>
                 <th className="py-3 pr-3 text-right">Rate</th>
-                <th className="py-3 pr-3 text-right">Bonus</th>
+                <th className="py-3 pr-3 text-right">Payout</th>
                 <th className="py-3">Status</th>
               </tr>
             </thead>
@@ -528,14 +613,13 @@ export default function AdminAffiliate() {
                     {c.referrer ? `${c.referrer.firstName} ${c.referrer.lastName}` : c.referrerId.slice(0, 8)}
                   </td>
                   <td className="py-3 pr-3">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${c.bonusType === 'LRB' ? 'bg-violet-100 text-violet-700' : 'bg-emerald-100 text-emerald-700'}`}>
-                      {c.bonusType || 'RB'}
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-100 text-[#E84420]">
+                      {c.bonusType || 'INTRODUCER'}
                     </span>
                   </td>
-                  <td className="py-3 pr-3 font-bold text-slate-600">L{c.level}</td>
-                  <td className="py-3 pr-3 text-right font-semibold">{(c.orderBv || c.saleAmount).toFixed(2)}</td>
+                  <td className="py-3 pr-3 text-right font-semibold">{(c.orderBv || c.saleAmount || 0).toFixed(2)}</td>
                   <td className="py-3 pr-3 text-right font-bold">{c.commissionRate}%</td>
-                  <td className="py-3 pr-3 text-right font-black text-[#00A37B]">+{c.commissionAmt.toFixed(2)} pts</td>
+                  <td className="py-3 pr-3 text-right font-black text-[#00A37B]">+RM {c.commissionAmt.toFixed(2)}</td>
                   <td className="py-3">
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${c.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
                       {c.status}

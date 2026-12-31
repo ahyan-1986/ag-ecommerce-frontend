@@ -20,6 +20,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('')
   const [referralCode, setReferralCode] = useState(initialRef)
   const [sponsorName, setSponsorName] = useState<string | null>(null)
+  const [refInvalid, setRefInvalid] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -27,19 +28,35 @@ export default function RegisterPage() {
     const code = referralCode.trim()
     if (!code) {
       setSponsorName(null)
+      setRefInvalid(false)
       return
     }
     const t = setTimeout(() => {
       affiliateApi
         .verifyReferralCode(code)
-        .then((res) => setSponsorName(res.valid ? res.sponsorName : null))
-        .catch(() => setSponsorName(null))
+        .then((res) => {
+          if (res.valid) {
+            setSponsorName(res.sponsorName)
+            setRefInvalid(false)
+          } else {
+            setSponsorName(null)
+            setRefInvalid(true)
+          }
+        })
+        .catch(() => {
+          setSponsorName(null)
+          setRefInvalid(true)
+        })
     }, 350)
     return () => clearTimeout(t)
   }, [referralCode])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (referralCode.trim() && refInvalid) {
+      setError('Invalid referral code: referrer mobile phone number or Member ID not found.')
+      return
+    }
     setError('')
     setLoading(true)
     try {
@@ -75,7 +92,7 @@ export default function RegisterPage() {
             </span>
             <h1 className="text-2xl font-extrabold text-slate-900">Create Your Account</h1>
             <p className="text-xs text-slate-500">
-              Start earning 15% Loyalty Points on every order &amp; unlock guest points held on your email!
+              Join Ascend Group to earn 5%–10% Introducer &amp; Repurchase Incentives and unlock Brand Partner &amp; Ambassador rewards!
             </p>
           </div>
 
@@ -158,19 +175,24 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="label">Referral / Sponsor Code (Optional)</label>
+              <label className="label">Referral Code — Referrer&apos;s Mobile Phone or Member ID (Optional)</label>
               <div className="relative">
                 <Users className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   value={referralCode}
-                  onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                  placeholder="e.g. ELENA888"
-                  className="input !pl-10 font-mono uppercase"
+                  onChange={(e) => setReferralCode(e.target.value)}
+                  placeholder="e.g. 0128880001, AG10001, or ELENA888"
+                  className="input !pl-10 font-mono"
                 />
               </div>
               {sponsorName && (
                 <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#00A37B]">
-                  <CheckCircle2 className="w-4 h-4" /> Invited by {sponsorName}
+                  <CheckCircle2 className="w-4 h-4" /> Verified Referrer: {sponsorName}
+                </p>
+              )}
+              {refInvalid && referralCode.trim() !== '' && (
+                <p className="mt-1.5 text-xs font-bold text-rose-600">
+                  Referrer mobile phone number or Member ID not found. Please check or leave blank.
                 </p>
               )}
             </div>

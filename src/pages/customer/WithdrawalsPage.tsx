@@ -118,9 +118,20 @@ export default function WithdrawalsPage() {
                 <p className="text-3xl font-black text-slate-900 mt-1">
                   {info.availablePoints.toFixed(2)} <span className="text-sm font-bold text-slate-400">pts</span>
                 </p>
-                <p className="text-[11px] font-bold text-slate-500 mt-1">
-                  Min. redemption: {info.minAmount.toFixed(2)} pts • Processing fee: {info.feeRate}%
-                </p>
+                <div className="mt-2.5 space-y-1 text-[11px] font-bold text-slate-600">
+                  <p>
+                    • Standard Min: <span className="text-[#00A37B]">RM {info.minAmount.toFixed(2)} (RM 0 fee)</span>
+                  </p>
+                  <p>
+                    • Below RM {info.minAmount.toFixed(0)}: <span className="text-[#FF5A36]">RM {(info.belowMinFee ?? 2.5).toFixed(2)} flat admin fee</span>
+                  </p>
+                  <p>
+                    • Cutoff: <span className="text-slate-800">{info.cutoffSchedule || 'Every Sunday before 11:59:59 PM'}</span>
+                  </p>
+                  <p>
+                    • Payout Day: <span className="text-slate-800">{info.payoutSchedule || 'Every Wednesday'}</span>
+                  </p>
+                </div>
               </div>
 
               <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 space-y-3">
@@ -154,15 +165,15 @@ export default function WithdrawalsPage() {
               }}
             >
               <div>
-                <label className="label">Points to Redeem (1 pt = RM 1.00)</label>
+                <label className="label">Points to Withdraw (1 pt = RM 1.00)</label>
                 <input
                   type="number"
                   step="0.01"
-                  min={info.minAmount}
+                  min={Math.max((info.belowMinFee ?? 2.5) + 0.5, 3)}
                   max={info.availablePoints}
                   value={amountText}
                   onChange={(e) => setAmountText(e.target.value)}
-                  placeholder={`Enter amount (min ${info.minAmount})`}
+                  placeholder={`RM ${info.minAmount} for RM 0 fee (below RM ${info.minAmount} incurs RM ${(info.belowMinFee ?? 2.5).toFixed(2)} fee)`}
                   className="input"
                   required
                 />
@@ -174,15 +185,17 @@ export default function WithdrawalsPage() {
                     <Sparkles className="w-3.5 h-3.5" /> Live Payout Quote
                   </p>
                   <div className="flex justify-between text-slate-600 font-semibold">
-                    <span>Redemption Amount</span>
+                    <span>Withdrawal Amount</span>
                     <span>RM {quote.amount.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-slate-600 font-semibold">
-                    <span>Processing Fee ({quote.feeRate}%)</span>
-                    <span>RM {quote.feeAmount.toFixed(2)}</span>
+                    <span>Admin Fee {quote.feeAmount > 0 ? `(Below RM ${info.minAmount.toFixed(0)})` : `(≥ RM ${info.minAmount.toFixed(0)} Waived)`}</span>
+                    <span className={quote.feeAmount > 0 ? 'text-[#FF5A36] font-extrabold' : 'text-[#00A37B] font-extrabold'}>
+                      RM {quote.feeAmount.toFixed(2)}
+                    </span>
                   </div>
                   <div className="flex justify-between font-black text-slate-900 text-sm pt-1.5 border-t border-emerald-200">
-                    <span>Net Bank Payout</span>
+                    <span>Net Bank Payout (Every Wednesday)</span>
                     <span className="text-[#00A37B]">RM {quote.netAmount.toFixed(2)}</span>
                   </div>
                 </div>
@@ -204,7 +217,7 @@ export default function WithdrawalsPage() {
 
               <button
                 type="submit"
-                disabled={submitMut.isPending || !parsedAmount || parsedAmount < info.minAmount}
+                disabled={submitMut.isPending || !parsedAmount || parsedAmount <= (info.belowMinFee ?? 2.5)}
                 className="btn-primary w-full"
               >
                 <Banknote className="w-4 h-4" />

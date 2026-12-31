@@ -5,7 +5,8 @@ import { useAuth } from '../../contexts/AuthContext'
 import { AscendLogo } from '../../components/brand/AscendLogo'
 
 const DEMO_ACCOUNTS = [
-  { label: 'Three Star Leader (Elena)', email: 'leader@ascendgroup.my', rank: 'S3' },
+  { label: 'Brand Ambassador (Elena)', email: 'leader@ascendgroup.my', rank: 'BA' },
+  { label: 'Brand Partner (Sarah)', email: 'sarah@ascendgroup.my', rank: 'BP' },
   { label: 'Member (Maya)', email: 'maya@ascendgroup.my', rank: 'M' },
   { label: 'Admin Backoffice', email: 'admin@ascendgroup.my', rank: 'Admin' },
 ]

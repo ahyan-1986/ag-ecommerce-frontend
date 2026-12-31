@@ -32,7 +32,7 @@ export default function WalletPage() {
           <p className="text-xs font-extrabold uppercase tracking-widest text-[#FF5A36]">Loyalty &amp; Rewards</p>
           <h1 className="text-3xl font-extrabold text-slate-900 mt-1">Recent Loyalty Points Activities</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Track every Rebate Bonus (RB), Leadership Bonus (LRB), checkout redemption, and confirmed daily statement.
+            Track Introducer, Repurchase, Team Performance, Brand Ambassador (3%), Mentorship (1%), and confirmed statements.
           </p>
         </div>
         <Link to="/withdrawals" className="btn-mint !py-2.5 !px-5 !text-xs self-start">
@@ -63,7 +63,7 @@ export default function WalletPage() {
               tab === 'statements' ? 'bg-[#FF5A36] text-white' : 'text-slate-600 hover:bg-orange-50'
             }`}
           >
-            <FileText className="w-3.5 h-3.5" /> Daily Bonus Statements
+            <FileText className="w-3.5 h-3.5" /> Bonus Statements
           </button>
         </div>
       </div>
@@ -136,25 +136,33 @@ export default function WalletPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-orange-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                  <th className="py-3 pr-4">Statement Date</th>
-                  <th className="py-3 pr-4">Rank</th>
-                  <th className="py-3 pr-4 text-right">PBV</th>
-                  <th className="py-3 pr-4 text-right">GBV</th>
-                  <th className="py-3 pr-4 text-right">Rebate (RB)</th>
-                  <th className="py-3 pr-4 text-right">Leadership (LRB)</th>
-                  <th className="py-3 text-right">Total Points</th>
+                  <th className="py-3 pr-3">Period</th>
+                  <th className="py-3 pr-3">Type</th>
+                  <th className="py-3 pr-3">Rank</th>
+                  <th className="py-3 pr-3 text-right">Introducer</th>
+                  <th className="py-3 pr-3 text-right">Repurchase</th>
+                  <th className="py-3 pr-3 text-right">Team Perf</th>
+                  <th className="py-3 pr-3 text-right">BA 3%</th>
+                  <th className="py-3 pr-3 text-right">Mentor 1%</th>
+                  <th className="py-3 text-right">Total</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-orange-50">
                 {stmtData.items.map((st: any) => (
                   <tr key={st.id} className="hover:bg-orange-50/40">
-                    <td className="py-3.5 pr-4 font-mono font-extrabold text-slate-900">{st.stmtDate}</td>
-                    <td className="py-3.5 pr-4"><TierBadge rank={st.highestRank} size="xs" /></td>
-                    <td className="py-3.5 pr-4 text-right font-semibold">{st.pbv.toFixed(2)}</td>
-                    <td className="py-3.5 pr-4 text-right font-semibold">{st.gbv.toFixed(2)}</td>
-                    <td className="py-3.5 pr-4 text-right font-bold text-[#00A37B]">{st.rebateBonus.toFixed(2)}</td>
-                    <td className="py-3.5 pr-4 text-right font-bold text-violet-600">{st.leadershipBonus.toFixed(2)}</td>
-                    <td className="py-3.5 text-right font-black text-slate-900">{st.totalBonus.toFixed(2)} pts</td>
+                    <td className="py-3.5 pr-3 font-mono font-extrabold text-slate-900">{st.stmtDate}</td>
+                    <td className="py-3.5 pr-3">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${st.runType === 'monthly' ? 'bg-violet-100 text-violet-700' : 'bg-orange-100 text-[#E84420]'}`}>
+                        {st.runType || 'daily'}
+                      </span>
+                    </td>
+                    <td className="py-3.5 pr-3"><TierBadge rank={st.highestRank} size="xs" /></td>
+                    <td className="py-3.5 pr-3 text-right font-bold text-[#00A37B]">{(st.introducerBonus ?? 0).toFixed(2)}</td>
+                    <td className="py-3.5 pr-3 text-right font-bold text-cyan-600">{(st.repurchaseBonus ?? 0).toFixed(2)}</td>
+                    <td className="py-3.5 pr-3 text-right font-bold text-amber-600">{(st.teamPerfBonus ?? 0).toFixed(2)}</td>
+                    <td className="py-3.5 pr-3 text-right font-bold text-rose-600">{(st.baIncentiveBonus ?? 0).toFixed(2)}</td>
+                    <td className="py-3.5 pr-3 text-right font-bold text-violet-600">{(st.baMentorshipBonus ?? 0).toFixed(2)}</td>
+                    <td className="py-3.5 text-right font-black text-slate-900">{(st.totalBonus ?? 0).toFixed(2)} pts</td>
                   </tr>
                 ))}
               </tbody>

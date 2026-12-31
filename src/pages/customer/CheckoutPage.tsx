@@ -75,8 +75,16 @@ export default function CheckoutPage() {
   }, [user])
 
   const subTotal = cartItems.reduce((sum, item) => sum + (item.variant?.retailPrice || 0) * item.quantity, 0)
-  const totalBV = cartItems.reduce((sum, item) => sum + ((item.variant as any)?.bv || item.variant?.retailPrice || 0) * item.quantity, 0)
-  const estRebatePoints = Math.round(totalBV * 0.15 * 100) / 100
+  const totalPV = cartItems.reduce(
+    (sum, item) => sum + ((item.variant as any)?.pv || (item.variant as any)?.bv || item.variant?.retailPrice || 0) * item.quantity,
+    0
+  )
+  const qualifiedRankLabel =
+    totalPV >= 10000
+      ? 'Qualifies for Brand Ambassador (BA)'
+      : totalPV >= 2500
+      ? 'Qualifies for Brand Partner (BP)'
+      : `${totalPV.toLocaleString()} PV Order`
   const availablePoints = wallet?.pointsBalance || 0
   const voucherDiscount = appliedVoucher?.discount || 0
   const afterVoucher = Math.max(0, subTotal - voucherDiscount)
@@ -166,7 +174,7 @@ export default function CheckoutPage() {
           <h1 className="text-3xl font-extrabold text-slate-900 mt-1">Checkout</h1>
         </div>
         <span className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-[#00A37B]">
-          <Sparkles className="w-4 h-4" /> Earn +{estRebatePoints.toFixed(2)} pts Self Rebate on this order!
+          <Sparkles className="w-4 h-4" /> {qualifiedRankLabel} • {totalPV.toLocaleString()} PV
         </span>
       </div>
 
@@ -363,7 +371,7 @@ export default function CheckoutPage() {
                 <p className="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
                   <Truck className="w-4 h-4 text-[#FF5A36]" /> Instant Demo / COD
                 </p>
-                <p className="text-[11px] text-slate-500 mt-1">Confirms order &amp; credits MLM bonus immediately</p>
+                <p className="text-[11px] text-slate-500 mt-1">Confirms order immediately; daily incentives settle +7 days via Bonus Process</p>
               </button>
               <button
                 type="button"
@@ -438,9 +446,19 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-200/70 p-3.5 text-xs flex items-center justify-between">
-            <span className="font-bold text-slate-700">Self Rebate Earned (15% of {totalBV} BV)</span>
-            <span className="font-black text-[#00A37B]">+{estRebatePoints.toFixed(2)} pts</span>
+          <div className="rounded-2xl bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-200/70 p-3.5 text-xs space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-700">Order PV Earned</span>
+              <span className="font-black text-[#00A37B]">{totalPV.toLocaleString()} PV</span>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              {totalPV >= 10000
+                ? 'Single-order qualifies for Brand Ambassador (BA ≥ 10,000 PV). '
+                : totalPV >= 2500
+                ? 'Single-order qualifies for Brand Partner (BP ≥ 2,500 PV). '
+                : ''}
+              Repeat orders earn 5%–10% Personal Rebate (+7d); initial orders reward your introducer.
+            </p>
           </div>
 
           <button type="submit" disabled={checkoutMut.isPending} className="btn-primary w-full !py-3.5 !text-base">

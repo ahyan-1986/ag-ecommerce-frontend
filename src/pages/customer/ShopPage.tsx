@@ -6,12 +6,10 @@ import { productsApi } from '../../api/products'
 import { useLanguage } from '../../contexts/LanguageContext'
 
 const CATEGORIES = [
-  { key: 'ALL', en: 'All Collections', zh: '全部系列' },
-  { key: 'Daily Vitality', en: 'Daily Vitality', zh: '每日活力' },
-  { key: 'Beauty & Glow', en: 'Beauty & Glow', zh: '焕颜美肌' },
-  { key: 'Superfood Blends', en: 'Superfood Blends', zh: '超级食物' },
-  { key: 'Gut Health', en: 'Gut Health', zh: '肠道平衡' },
-  { key: 'Value Bundles', en: 'Value Bundles', zh: '超值套装' },
+  { key: 'ALL', en: 'All Packages', zh: '全部套装' },
+  { key: 'Member Packages', en: 'Member Packages', zh: '会员套装 (M)' },
+  { key: 'Brand Partner', en: 'Brand Partner (BP)', zh: '品牌合伙人 (BP)' },
+  { key: 'Brand Ambassador', en: 'Brand Ambassador (BA)', zh: '品牌大使 (BA)' },
 ]
 
 const CARD_THEMES = [
@@ -52,13 +50,13 @@ export default function ShopPage() {
             </span>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
               {isZh
-                ? '唤醒每日活力，畅享 15% 积分回馈'
-                : 'Vibrant Daily Wellness & Instant 15% Loyalty Points'}
+                ? '官方 AG 活力营养套装 · 单笔 PV 晋升奖励'
+                : 'Official AG Wellness Packages & Single-Order PV Rewards'}
             </h1>
             <p className="text-sm sm:text-base text-white/90 font-medium">
               {isZh
-                ? '100% 天然植萃配方、无添加蔗糖。每笔消费即刻累积 BV 与积分，分享好友更能升级 Ascend 圈层！'
-                : '100% plant-powered superfoods with zero added sugar. Every box earns instant BV & 15% Loyalty Points you can spend at checkout or cash out.'}
+                ? '选购 1/3/6 瓶会员装，或单笔 15+1 瓶 (2,820 PV) 晋升品牌合伙人 (BP)、54+6 瓶 (10,152 PV) 晋升品牌大使 (BA)，尊享 5%–10% 推荐与复购回馈！'
+                : 'Choose Member packs (1/3/6 bottles) or qualify in a single order for Brand Partner (2,820 PV) or Brand Ambassador (10,152 PV) to unlock 5%–10% rebates & team bonuses!'}
             </p>
           </div>
           <Link
@@ -137,8 +135,7 @@ export default function ShopPage() {
             const theme = CARD_THEMES[idx % CARD_THEMES.length]
             const v = p.variants?.[0]
             const price = v?.priceRM ?? 0
-            const bv = v?.bv ?? price
-            const estPoints = Math.round(bv * 0.15 * 100) / 100
+            const pv = v?.pv ?? v?.bv ?? price
             const displayName = isZh && (p as any).nameZh ? (p as any).nameZh : p.name
 
             return (
@@ -162,7 +159,7 @@ export default function ShopPage() {
                   </Link>
 
                   <span className="absolute top-6 left-6 px-3 py-1 rounded-full bg-white/95 text-[11px] font-extrabold text-[#00A37B] shadow-sm">
-                    +{estPoints.toFixed(0)} {isZh ? '积分回馈' : 'pts rebate'}
+                    {pv.toLocaleString()} PV
                   </span>
 
                   <button
@@ -181,7 +178,7 @@ export default function ShopPage() {
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${theme.pill}`}>
                         {p.category || 'Ascend Wellness'}
                       </span>
-                      <span className="text-[11px] font-extrabold text-slate-400">{bv} BV</span>
+                      <span className="text-[11px] font-extrabold text-slate-400">{pv.toLocaleString()} PV</span>
                     </div>
                     <Link to={`/products/${p.id}`}>
                       <h3 className="font-extrabold text-slate-900 text-base leading-snug group-hover:text-[#FF5A36] transition line-clamp-2">
@@ -193,9 +190,9 @@ export default function ShopPage() {
 
                   <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                     <div>
-                      <p className="text-xl font-black text-slate-900">RM {price.toFixed(2)}</p>
+                      <p className="text-xl font-black text-slate-900">RM {price.toLocaleString('en-MY', { minimumFractionDigits: 2 })}</p>
                       <p className="text-[11px] font-bold text-[#00A37B]">
-                        {isZh ? '15% 自购积分回馈' : '15% Self Rebate'}
+                        {isZh ? '5%–10% 复购回馈 · +7天入账' : '5%–10% Repurchase Rebate'}
                       </p>
                     </div>
                     <Link to={`/products/${p.id}`} className="btn-primary !py-2 !px-5 !text-xs">

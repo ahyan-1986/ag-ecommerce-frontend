@@ -161,9 +161,8 @@ export default function AdminCustomers() {
                       className="input !py-1.5 !px-3 !text-xs !w-auto"
                     >
                       <option value="M">Member (M)</option>
-                      <option value="S1">One Star (S1)</option>
-                      <option value="S2">Two Star (S2)</option>
-                      <option value="S3">Three Star (S3)</option>
+                      <option value="BP">Brand Partner (BP)</option>
+                      <option value="BA">Brand Ambassador (BA)</option>
                     </select>
                     <button
                       onClick={() => setRankMut.mutate()}
@@ -175,19 +174,21 @@ export default function AdminCustomers() {
                   </div>
                 </div>
 
-                {/* One Star Qualification Snapshot */}
+                {/* Official AG Single-Order PV Qualification Snapshot */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
-                    <p className="text-[10px] font-extrabold uppercase text-slate-500">Qualified Direct Downlines</p>
+                    <p className="text-[10px] font-extrabold uppercase text-slate-500">Highest Single-Order PV</p>
                     <p className="text-xl font-black text-slate-900 mt-1">
-                      {rankTrace.qualifiedCount} / {rankTrace.minDownlines}
+                      {(rankTrace.highestSinglePv ?? 0).toLocaleString('en-MY')} PV
                     </p>
+                    <p className="text-[10px] font-bold text-slate-500 mt-0.5">BP ≥ 2,500 PV · BA ≥ 10,000 PV</p>
                   </div>
                   <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4">
-                    <p className="text-[10px] font-extrabold uppercase text-slate-500">Combined Direct Spend</p>
+                    <p className="text-[10px] font-extrabold uppercase text-slate-500">Direct Downline Spend</p>
                     <p className="text-xl font-black text-slate-900 mt-1">
-                      RM {rankTrace.combinedSpend.toFixed(2)} / RM {rankTrace.minCombinedSpend}
+                      RM {(rankTrace.combinedSpend ?? 0).toFixed(2)}
                     </p>
+                    <p className="text-[10px] font-bold text-slate-500 mt-0.5">{rankTrace.qualifiedCount ?? 0} active buyers</p>
                   </div>
                 </div>
 
