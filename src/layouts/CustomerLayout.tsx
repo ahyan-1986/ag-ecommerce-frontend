@@ -12,6 +12,8 @@ import {
   Users,
   Activity,
   Banknote,
+  Dices,
+  BookOpen,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -36,6 +38,8 @@ export function CustomerLayout({ children }: { children: ReactNode }) {
     { to: registerFriendLink, label: isZh ? '邀请好友注册' : 'Register a Friend', icon: UserPlus },
     { to: '/orders', label: isZh ? '我的订单' : 'My Orders', icon: ShoppingBag },
     { to: '/vouchers', label: isZh ? '我的优惠券' : 'My Vouchers', icon: Ticket },
+    { to: '/rewards-hub', label: isZh ? '签到抽奖与分享' : 'Daily Check-in & Play', icon: Dices },
+    { to: '/marketing-hub', label: isZh ? '推广素材与 AI 培训' : 'Marketing & AI Hub', icon: BookOpen },
   ]
 
   const loyaltyChildren = [

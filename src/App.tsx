@@ -1,9 +1,11 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Routes, Route, Navigate, useSearchParams } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { LanguageProvider } from './contexts/LanguageContext'
 import type { UserRole } from './types'
 import LandingPage from './pages/LandingPage'
 import MembershipPage from './pages/MembershipPage'
+import MerchantsPage from './pages/MerchantsPage'
 
 // Auth pages
 import LoginPage from './pages/auth/LoginPage'
@@ -33,6 +35,8 @@ import AdminAIAnalytics from './pages/admin/AdminAIAnalytics'
 import AdminSettings from './pages/admin/AdminSettings'
 import AdminWallets from './pages/admin/AdminWallets'
 import AdminPaymentLogs from './pages/admin/AdminPaymentLogs'
+import AdminMerchants from './pages/admin/AdminMerchants'
+import AdminMarketingHub from './pages/admin/AdminMarketingHub'
 
 // Customer & Member Portal pages (Aameba origin/dev flow)
 import CustomerDashboard from './pages/customer/CustomerDashboard'
@@ -50,6 +54,8 @@ import VouchersPage from './pages/customer/VouchersPage'
 import LoyaltyOverviewPage from './pages/customer/LoyaltyOverviewPage'
 import WithdrawalsPage from './pages/customer/WithdrawalsPage'
 import AnnouncementsPage from './pages/customer/AnnouncementsPage'
+import RewardsHubPage from './pages/customer/RewardsHubPage'
+import MarketingHubPage from './pages/customer/MarketingHubPage'
 
 // Dealer pages
 import DealerDashboard from './pages/dealer/DealerDashboard'
@@ -76,6 +82,17 @@ function RootRedirect() {
   return <LandingPage />
 }
 
+function ReferralCapture() {
+  const [searchParams] = useSearchParams()
+  useEffect(() => {
+    const ref = searchParams.get('ref')
+    if (ref && ref.trim()) {
+      localStorage.setItem('ascend_ref_code', ref.trim())
+    }
+  }, [searchParams])
+  return null
+}
+
 const MEMBER_ROLES: UserRole[] = ['customer', 'dealer', 'admin', 'super_admin']
 const ADMIN_ROLES: UserRole[] = ['super_admin', 'admin']
 
@@ -83,10 +100,12 @@ export default function App() {
   return (
     <AuthProvider>
       <LanguageProvider>
+        <ReferralCapture />
         <Routes>
           {/* Public & Landing */}
           <Route path="/" element={<RootRedirect />} />
           <Route path="/membership" element={<MembershipPage />} />
+          <Route path="/merchants" element={<MerchantsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/register/:referralCode" element={<RegisterPage />} />
@@ -114,6 +133,8 @@ export default function App() {
           <Route path="/admin/ai" element={<RequireRole roles={ADMIN_ROLES}><AdminLayout><AdminAIAnalytics /></AdminLayout></RequireRole>} />
           <Route path="/admin/settings" element={<RequireRole roles={ADMIN_ROLES}><AdminLayout><AdminSettings /></AdminLayout></RequireRole>} />
           <Route path="/admin/payment-logs" element={<RequireRole roles={ADMIN_ROLES}><AdminLayout><AdminPaymentLogs /></AdminLayout></RequireRole>} />
+          <Route path="/admin/merchants" element={<RequireRole roles={ADMIN_ROLES}><AdminLayout><AdminMerchants /></AdminLayout></RequireRole>} />
+          <Route path="/admin/marketing-hub" element={<RequireRole roles={ADMIN_ROLES}><AdminLayout><AdminMarketingHub /></AdminLayout></RequireRole>} />
 
           {/* Dealer routes */}
           <Route path="/dealer" element={<RequireRole roles={['dealer']}><DealerLayout><DealerDashboard /></DealerLayout></RequireRole>} />
@@ -125,6 +146,8 @@ export default function App() {
           <Route path="/dashboard" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><CustomerDashboard /></CustomerLayout></RequireRole>} />
           <Route path="/announcements" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><AnnouncementsPage /></CustomerLayout></RequireRole>} />
           <Route path="/vouchers" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><VouchersPage /></CustomerLayout></RequireRole>} />
+          <Route path="/rewards-hub" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><RewardsHubPage /></CustomerLayout></RequireRole>} />
+          <Route path="/marketing-hub" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><MarketingHubPage /></CustomerLayout></RequireRole>} />
           <Route path="/loyalty" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><LoyaltyOverviewPage /></CustomerLayout></RequireRole>} />
           <Route path="/withdrawals" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><WithdrawalsPage /></CustomerLayout></RequireRole>} />
           <Route path="/checkout" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><CheckoutPage /></CustomerLayout></RequireRole>} />

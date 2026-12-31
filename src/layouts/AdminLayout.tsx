@@ -3,7 +3,7 @@ import { NavLink, Link } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Package, ShoppingCart, BarChart3,
   Tag, GitBranch, MessageSquare, Bot, Settings, LogOut, Menu, X,
-  Truck, ExternalLink, Activity, Wallet, Image, Megaphone,
+  Truck, ExternalLink, Activity, Wallet, Image, Megaphone, Store, BookOpen,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { LanguageSwitcher } from '../contexts/LanguageContext'
@@ -22,6 +22,8 @@ const navItems = [
   { to: '/admin/vouchers',      label: 'Vouchers',            icon: Tag },
   { to: '/admin/wallets',       label: 'Wallets & Payouts',   icon: Wallet },
   { to: '/admin/affiliate',     label: 'MLM & Bonus Engine',  icon: GitBranch },
+  { to: '/admin/merchants',     label: 'Merchants & Mall',    icon: Store },
+  { to: '/admin/marketing-hub', label: 'Marketing & AI Hub',  icon: BookOpen },
   { to: '/admin/whatsapp',      label: 'WhatsApp Marketing',  icon: MessageSquare },
   { to: '/admin/ai',            label: 'AI Analytics',        icon: Bot },
   { to: '/admin/payment-logs',  label: 'Payment Logs',        icon: Activity },

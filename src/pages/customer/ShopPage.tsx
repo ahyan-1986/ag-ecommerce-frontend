@@ -6,10 +6,13 @@ import { productsApi } from '../../api/products'
 import { useLanguage } from '../../contexts/LanguageContext'
 
 const CATEGORIES = [
-  { key: 'ALL', en: 'All Packages', zh: '全部套装' },
-  { key: 'Member Packages', en: 'Member Packages', zh: '会员套装 (M)' },
+  { key: 'ALL', en: 'All Products', zh: '全部商品' },
+  { key: 'Member Packages', en: 'Member Packages (M)', zh: '会员套装 (M)' },
   { key: 'Brand Partner', en: 'Brand Partner (BP)', zh: '品牌合伙人 (BP)' },
   { key: 'Brand Ambassador', en: 'Brand Ambassador (BA)', zh: '品牌大使 (BA)' },
+  { key: 'Wellness & Supplements', en: 'Wellness & Supplements', zh: '营养保健' },
+  { key: 'Beauty', en: 'Beauty', zh: '美肌护肤' },
+  { key: 'Food & Beverage', en: 'Food & Beverage', zh: '健康饮品' },
 ]
 
 const CARD_THEMES = [

@@ -8,7 +8,7 @@ import { AscendLogo } from '../../components/brand/AscendLogo'
 export default function RegisterPage() {
   const { referralCode: paramRef } = useParams()
   const [searchParams] = useSearchParams()
-  const initialRef = paramRef || searchParams.get('ref') || ''
+  const initialRef = paramRef || searchParams.get('ref') || localStorage.getItem('ascend_ref_code') || ''
 
   const { register } = useAuth()
   const navigate = useNavigate()
@@ -88,7 +88,7 @@ export default function RegisterPage() {
         <div className="bg-white rounded-[2rem] border-2 border-orange-100 shadow-pop p-7 sm:p-9 space-y-6">
           <div className="text-center space-y-1">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[#00A37B] text-[11px] font-extrabold">
-              <Sparkles className="w-3.5 h-3.5" /> Free Ascend Circle Membership
+              <Sparkles className="w-3.5 h-3.5" /> SHARE, REGISTER &amp; GET — Instant RM10 Welcome Voucher!
             </span>
             <h1 className="text-2xl font-extrabold text-slate-900">Create Your Account</h1>
             <p className="text-xs text-slate-500">

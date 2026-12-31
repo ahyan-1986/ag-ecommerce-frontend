@@ -25,7 +25,8 @@ export function AppHeader() {
   const navLinks = [
     { to: '/', label: isZh ? '首页' : 'Home' },
     { to: '/shop', label: isZh ? '活力商城' : 'Shop' },
-    { to: '/membership', label: isZh ? 'Ascend 圈层' : 'Ascend Circle' },
+    { to: '/membership', label: isZh ? 'AG 奖励计划' : 'AG Plan' },
+    { to: '/merchants', label: isZh ? '商家入驻' : 'Mall Partners' },
   ]
 
   return (
