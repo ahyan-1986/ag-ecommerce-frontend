@@ -11,8 +11,8 @@ import { useState } from 'react'
 import { OrderTrackingBanner } from '../../components/ui/OrderTrackingBanner'
 
 const COMPANY = {
-  name: 'hoPme',
-  tagline: "Malaysia's Premium Pet Supply Store",
+  name: 'Ascend Group',
+  tagline: 'Rise · Glow · Reward',
   address: 'Kuala Lumpur, Malaysia',
   email: 'support@ascendgroup.my',
   website: 'ascendgroup.my',
@@ -455,7 +455,7 @@ export default function OrderReceiptPage() {
           <div className="rounded-xl border border-[#D4AF37]/10 bg-[#D4AF37]/[0.03] p-4 flex items-center gap-3 print:border-yellow-200 print:bg-yellow-50">
             <ShieldCheck className="h-5 w-5 text-[#D4AF37] print:text-yellow-600 shrink-0" />
             <div>
-              <p className="text-xs font-bold text-[#D4AF37] print:text-yellow-700">Digitally Verified by hoPme</p>
+              <p className="text-xs font-bold text-[#FF5A36] print:text-orange-700">Digitally Verified by Ascend Group</p>
               <p className="text-[10px] text-gray-600 print:text-gray-500 mt-0.5">
                 Issued {formatDate(order.paidAt ?? order.createdAt)} · {COMPANY.ssm} · {COMPANY.sstReg}
               </p>
@@ -465,8 +465,8 @@ export default function OrderReceiptPage() {
 
         {/* ══ FOOTER ═══════════════════════════════════════════════════════════ */}
         <div className="border-t border-gray-800 px-8 py-6 text-center space-y-2 print:border-gray-200 print:py-4">
-          <p className="text-sm font-bold text-[#D4AF37] print:text-yellow-600">
-            Thank you for shopping with hoPme! 🐾
+          <p className="text-sm font-bold text-[#FF5A36] print:text-orange-600">
+            Thank you for shopping with Ascend Group!
           </p>
           <p className="text-xs text-gray-600 print:text-gray-500">
             Questions? Reach us at{' '}

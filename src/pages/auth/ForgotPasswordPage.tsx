@@ -1,19 +1,17 @@
-import { useState } from 'react'
-import { authApi } from '../../api/auth'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, ArrowLeft } from 'lucide-react'
-import { useLanguage, LanguageSwitcher } from '../../contexts/LanguageContext'
-
+import { authApi } from '../../api/auth'
+import { CheckCircle2, ArrowLeft, Mail } from 'lucide-react'
+import { useLanguage } from '../../contexts/LanguageContext'
 import { AscendLogo } from '../../components/brand/AscendLogo'
-const OLIVE = '#2F4C2C'
 
 export default function ForgotPasswordPage() {
-  const { t } = useLanguage()
+  const { isZh } = useLanguage()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setLoading(true)
     try {
@@ -24,81 +22,81 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  if (sent) {
-    return (
-      <div
-        className="min-h-screen flex items-center justify-center px-4"
-        style={{ background: 'linear-gradient(135deg, #111D12 0%, #1A2B18 50%, #0F1A10 100%)' }}
-      >
-        <div className="card text-center max-w-md w-full bg-white rounded-3xl p-8 shadow-2xl border border-emerald-900/10">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-4">
-            <Mail className="h-8 w-8" />
-          </div>
-          <h2 className="text-xl font-black text-gray-900 mb-2">{t.auth.resetSentTitle}</h2>
-          <p className="text-xs text-gray-600 mb-6">
-            {t.auth.resetSentDesc}
-          </p>
-          <Link
-            to="/login"
-            className="btn-primary w-full py-3 text-xs font-bold shadow-md inline-block text-center"
-          >
-            {t.auth.loginHere}
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#FFF4F1] via-[#FFFBEB] to-[#ECFEF9] flex items-center justify-center p-4">
+      <div className="w-full max-w-md space-y-6">
+        <div className="text-center">
+          <Link to="/" className="inline-block">
+            <AscendLogo size="lg" showTagline />
           </Link>
         </div>
-      </div>
-    )
-  }
 
-  return (
-    <div
-      className="min-h-screen flex flex-col justify-between px-4 py-8 relative overflow-hidden"
-      style={{ background: 'linear-gradient(135deg, #111D12 0%, #1A2B18 50%, #0F1A10 100%)' }}
-    >
-      <div className="max-w-md w-full mx-auto flex items-center justify-between z-30 relative">
-        <Link to="/login" className="text-xs font-bold text-emerald-200 hover:text-white flex items-center gap-1.5">
-          <ArrowLeft className="h-3.5 w-3.5" /> {t.auth.backToHome}
-        </Link>
-        <LanguageSwitcher dark />
-      </div>
-
-      <div className="max-w-md w-full mx-auto my-auto z-10">
-        <div className="flex justify-center mb-6">
-          <AscendLogo size="lg" showTagline />
-        </div>
-
-        <div className="bg-white rounded-3xl p-8 shadow-2xl border border-emerald-900/10">
-          <h2 className="text-xl font-black text-gray-900 mb-1">{t.auth.forgotPasswordTitle}</h2>
-          <p className="text-xs text-gray-500 mb-6">
-            {t.auth.forgotPasswordSubtitle}
-          </p>
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">{t.auth.emailLabel}</label>
-              <input
-                type="email"
-                required
-                placeholder={t.auth.emailPlaceholder}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-700 outline-none text-gray-900"
-              />
+        <div className="bg-white rounded-[2rem] border-2 border-orange-100 shadow-pop p-7 sm:p-9 space-y-5">
+          {sent ? (
+            <div className="text-center space-y-4">
+              <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="h-8 w-8 text-[#00A37B]" />
+              </div>
+              <h2 className="text-xl font-extrabold text-slate-900">
+                {isZh ? '重置邮件已发送' : 'Reset Link Sent'}
+              </h2>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                {isZh
+                  ? '如果该邮箱已注册，您将在几分钟内收到密码重置链接。'
+                  : 'If an account exists for that email address, we have sent a password reset link to your inbox.'}
+              </p>
+              <Link to="/login" className="btn-primary w-full !py-3 !text-xs">
+                {isZh ? '返回登录' : 'Back to Sign In'}
+              </Link>
             </div>
-            
-            <button
-              type="submit"
-              disabled={loading || !email}
-              className="w-full py-3 px-4 rounded-xl text-xs font-bold text-white shadow-md disabled:opacity-50"
-              style={{ background: `linear-gradient(135deg, ${OLIVE}, #4E7749)` }}
-            >
-              {loading ? t.auth.sending : t.auth.sendResetLink}
-            </button>
-          </form>
-        </div>
-      </div>
+          ) : (
+            <>
+              <div>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#FF5A36] hover:underline mb-4"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" /> {isZh ? '返回登录' : 'Back to Sign In'}
+                </Link>
+                <h1 className="text-2xl font-extrabold text-slate-900">
+                  {isZh ? '忘记密码？' : 'Forgot Password?'}
+                </h1>
+                <p className="text-xs text-slate-500 mt-1">
+                  {isZh
+                    ? '输入您的注册邮箱，我们将发送密码重置链接给您。'
+                    : 'Enter your registered email address and we will send you a password reset link.'}
+                </p>
+              </div>
 
-      <div className="max-w-md w-full mx-auto text-center text-xs text-emerald-200/50 z-10 pt-4">
-        © {new Date().getFullYear()} Ascend Group.
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="label">{isZh ? '电子邮箱' : 'Email Address'}</label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      className="input !pl-10"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <button type="submit" disabled={loading} className="btn-primary w-full !py-3.5">
+                  {loading
+                    ? isZh
+                      ? '发送中...'
+                      : 'Sending...'
+                    : isZh
+                    ? '发送重置链接'
+                    : 'Send Reset Link'}
+                </button>
+              </form>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
