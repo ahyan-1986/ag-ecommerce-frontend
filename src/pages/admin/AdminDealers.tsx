@@ -3,9 +3,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { usersApi } from '../../api/users'
 import { CheckCircle, Loader2 } from 'lucide-react'
 
-const ROSE = '#3A5D36'
-const PINK  = '#C5963B'
-const card = { background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(233,30,140,0.1)', borderRadius: 16, padding: 24 } as const
+const ROSE = '#FF5A36'
+const PINK  = '#FFB800'
+const card = { background: '#FFFFFF', border: '1px solid rgba(233,30,140,0.1)', borderRadius: 16, padding: 24 } as const
 const th = 'pb-3 pr-4 text-left text-xs font-bold tracking-widest uppercase text-gray-600'
 const td = 'py-3 pr-4 text-sm'
 
@@ -25,7 +25,7 @@ export default function AdminDealers() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-black text-white">Consultants</h1>
+      <h1 className="text-2xl font-black text-slate-900">Consultants</h1>
       <div style={card}>
         {isLoading && (
           <div className="flex items-center justify-center py-16 gap-3 text-gray-600">
@@ -37,7 +37,7 @@ export default function AdminDealers() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                <tr style={{ borderBottom: '1px solid #FFE4DC' }}>
                   <th className={th}>Name</th>
                   <th className={th}>Email</th>
                   <th className={th}>Phone</th>
@@ -50,20 +50,20 @@ export default function AdminDealers() {
                   <tr><td colSpan={5} className="py-10 text-center text-gray-700 text-sm">No consultants found</td></tr>
                 )}
                 {data?.items?.map((user) => (
-                  <tr key={user.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
+                  <tr key={user.id} style={{ borderBottom: '1px solid #FFF7F2' }}
                     onMouseEnter={e => (e.currentTarget.style.background = 'rgba(233,30,140,0.04)')}
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
                     <td className={td}>
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black text-white flex-shrink-0"
+                        <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black text-slate-900 flex-shrink-0"
                           style={{ background: `linear-gradient(135deg, ${ROSE}, ${PINK})` }}>
                           {user.firstName?.[0] ?? '?'}
                         </div>
-                        <span className="text-white font-medium">{user.firstName} {user.lastName}</span>
+                        <span className="text-slate-900 font-medium">{user.firstName} {user.lastName}</span>
                       </div>
                     </td>
-                    <td className={td + ' text-gray-400'}>{user.email}</td>
-                    <td className={td + ' text-gray-500'}>{user.phone || '—'}</td>
+                    <td className={td + ' text-slate-500'}>{user.email}</td>
+                    <td className={td + ' text-slate-500'}>{user.phone || '—'}</td>
                     <td className={td}>
                       <span style={{
                         background: user.isActive ? 'rgba(34,197,94,0.1)' : 'rgba(245,158,11,0.1)',
@@ -77,7 +77,7 @@ export default function AdminDealers() {
                     <td className={td}>
                       {!user.isActive && (
                         <button onClick={() => approve.mutate(user.id)}
-                          className="flex items-center gap-1.5 text-xs font-bold text-white px-3 py-1.5 rounded-xl"
+                          className="flex items-center gap-1.5 text-xs font-bold text-slate-900 px-3 py-1.5 rounded-xl"
                           style={{ background: `linear-gradient(135deg, ${ROSE}, ${PINK})`, boxShadow: '0 4px 12px rgba(233,30,140,0.3)' }}>
                           <CheckCircle className="h-3.5 w-3.5" /> Approve Consultant
                         </button>

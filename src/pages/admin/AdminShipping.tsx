@@ -9,9 +9,9 @@ import {
   CheckCircle,
 } from 'lucide-react'
 
-const ROSE = '#3A5D36'; const PINK = '#C5963B'; const GOLD = '#C5963B'
+const ROSE = '#FF5A36'; const PINK = '#FFB800'; const GOLD = '#FFB800'
 
-const card = { background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 16 } as const
+const card = { background: '#FFFFFF', border: '1px solid #FFE4DC', borderRadius: 16 } as const
 
 // ── Rate type registry ────────────────────────────────────────────────────────
 interface RateTypeInfo {
@@ -54,7 +54,7 @@ const RATE_TYPE_INFO: Record<ShippingRateType, RateTypeInfo> = {
   },
   by_dimension: {
     label: 'Volumetric', shortLabel: 'Volumetric',
-    color: '#C5963B',
+    color: '#FFB800',
     icon: <Package className="h-3.5 w-3.5" />,
     description: 'Charges based on the greater of actual vs volumetric (L×W×H ÷ divisor) weight.',
     marketNote: 'Standard courier practice for bulky/light items. Divisor = 5000 (air) or 6000 (ground).',
@@ -108,7 +108,7 @@ function Toggle({ label, on, onToggle, activeColor = '#16a34a', activeTextColor 
   return (
     <label className="flex items-center gap-3 cursor-pointer select-none">
       <div onClick={onToggle} className="w-10 h-5 rounded-full transition-all relative"
-        style={{ background: on ? activeColor : 'rgba(255,255,255,0.1)' }}>
+        style={{ background: on ? activeColor : '#FFE4DC' }}>
         <div className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all"
           style={{ left: on ? '22px' : '2px' }} />
       </div>
@@ -136,13 +136,13 @@ function RateDetailSummary({ rate }: { rate: ShippingRate }) {
   return (
     <div className="mt-2 space-y-1.5 text-xs">
       {rate.rateType === 'flat' && (
-        <p className="text-gray-300">Rate: <strong className="text-white">{fmtRM(rate.flatRateRM)}</strong></p>
+        <p className="text-slate-700">Rate: <strong className="text-slate-900">{fmtRM(rate.flatRateRM)}</strong></p>
       )}
 
       {rate.rateType === 'free' && (
-        <p className="text-gray-300">
+        <p className="text-slate-700">
           {rate.minOrderRM > 0
-            ? <>Free on orders ≥ <strong className="text-white">{fmtRM(rate.minOrderRM)}</strong></>
+            ? <>Free on orders ≥ <strong className="text-slate-900">{fmtRM(rate.minOrderRM)}</strong></>
             : 'Always free'}
         </p>
       )}
@@ -151,7 +151,7 @@ function RateDetailSummary({ rate }: { rate: ShippingRate }) {
         <div className="space-y-0.5">
           {weightTiers.map((t, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="text-gray-500 font-mono text-[10px] w-28">
+              <span className="text-slate-500 font-mono text-[10px] w-28">
                 {t.minKg}–{t.maxKg === 0 ? '∞' : t.maxKg} kg
               </span>
               <span className="text-gray-700">→</span>
@@ -162,9 +162,9 @@ function RateDetailSummary({ rate }: { rate: ShippingRate }) {
       )}
 
       {rate.rateType === 'flat_plus_kg' && (
-        <p className="text-gray-300">
-          Base <strong className="text-white">{fmtRM(rate.flatRateRM)}</strong>
-          {rate.freeKgLimit > 0 && <> · first <strong className="text-white">{rate.freeKgLimit} kg</strong> free</>}
+        <p className="text-slate-700">
+          Base <strong className="text-slate-900">{fmtRM(rate.flatRateRM)}</strong>
+          {rate.freeKgLimit > 0 && <> · first <strong className="text-slate-900">{rate.freeKgLimit} kg</strong> free</>}
           {' · '}
           <span className="font-mono" style={{ color: GOLD }}>+{fmtRM(rate.perKgRM)}/kg</span>
         </p>
@@ -172,8 +172,8 @@ function RateDetailSummary({ rate }: { rate: ShippingRate }) {
 
       {rate.rateType === 'by_dimension' && (
         <div className="space-y-0.5">
-          <p className="text-gray-300">Divisor: <strong className="text-white">{rate.volumetricDivisor || 5000}</strong> cm³/kg</p>
-          {rate.perKgRM > 0 && <p className="text-gray-300">Rate: <span className="font-mono" style={{ color: GOLD }}>+{fmtRM(rate.perKgRM)}/chargeable kg</span></p>}
+          <p className="text-slate-700">Divisor: <strong className="text-slate-900">{rate.volumetricDivisor || 5000}</strong> cm³/kg</p>
+          {rate.perKgRM > 0 && <p className="text-slate-700">Rate: <span className="font-mono" style={{ color: GOLD }}>+{fmtRM(rate.perKgRM)}/chargeable kg</span></p>}
         </div>
       )}
 
@@ -181,7 +181,7 @@ function RateDetailSummary({ rate }: { rate: ShippingRate }) {
         <div className="space-y-0.5">
           {priceTiers.map((t, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="text-gray-500 font-mono text-[10px] w-32">
+              <span className="text-slate-500 font-mono text-[10px] w-32">
                 RM {t.minRM}–{t.maxRM === 0 ? '∞' : `RM ${t.maxRM}`}
               </span>
               <span className="text-gray-700">→</span>
@@ -192,16 +192,16 @@ function RateDetailSummary({ rate }: { rate: ShippingRate }) {
       )}
 
       {rate.rateType === 'by_item' && (
-        <p className="text-gray-300">
-          <strong className="text-white">{fmtRM(rate.perItemRM)}</strong>/item
-          {rate.maxItemFee > 0 && <>, max <strong className="text-white">{fmtRM(rate.maxItemFee)}</strong></>}
+        <p className="text-slate-700">
+          <strong className="text-slate-900">{fmtRM(rate.perItemRM)}</strong>/item
+          {rate.maxItemFee > 0 && <>, max <strong className="text-slate-900">{fmtRM(rate.maxItemFee)}</strong></>}
         </p>
       )}
 
       {rate.rateType === 'cod' && (
-        <p className="text-gray-300">
-          <strong className="text-white">{fmtRM(rate.codFeeRM)}</strong> + <strong className="text-white">{rate.codFeePercent}%</strong> of order
-          {rate.codMaxFeeRM > 0 && <>, max <strong className="text-white">{fmtRM(rate.codMaxFeeRM)}</strong></>}
+        <p className="text-slate-700">
+          <strong className="text-slate-900">{fmtRM(rate.codFeeRM)}</strong> + <strong className="text-slate-900">{rate.codFeePercent}%</strong> of order
+          {rate.codMaxFeeRM > 0 && <>, max <strong className="text-slate-900">{fmtRM(rate.codMaxFeeRM)}</strong></>}
         </p>
       )}
 
@@ -255,20 +255,20 @@ function RateCalculator({ zoneId }: { zoneId: string }) {
     <div className="rounded-xl p-4 space-y-3" style={{ background: 'rgba(96,165,250,0.04)', border: '1px solid rgba(96,165,250,0.15)' }}>
       <div className="flex items-center gap-2">
         <Calculator className="h-3.5 w-3.5 text-blue-400" />
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Rate Preview Calculator</p>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Rate Preview Calculator</p>
       </div>
       <div className="grid grid-cols-3 gap-2">
         <div>
           <Label>Weight (kg)</Label>
-          <input className="dark-input mt-1 text-sm" type="number" step="0.1" min="0" value={weight} onChange={e => setWeight(e.target.value)} />
+          <input className="input mt-1 text-sm" type="number" step="0.1" min="0" value={weight} onChange={e => setWeight(e.target.value)} />
         </div>
         <div>
           <Label>Order (RM)</Label>
-          <input className="dark-input mt-1 text-sm" type="number" step="1" min="0" value={order} onChange={e => setOrder(e.target.value)} />
+          <input className="input mt-1 text-sm" type="number" step="1" min="0" value={order} onChange={e => setOrder(e.target.value)} />
         </div>
         <div>
           <Label>Items</Label>
-          <input className="dark-input mt-1 text-sm" type="number" min="1" value={items} onChange={e => setItems(e.target.value)} />
+          <input className="input mt-1 text-sm" type="number" min="1" value={items} onChange={e => setItems(e.target.value)} />
         </div>
       </div>
       <button onClick={run} disabled={loading}
@@ -283,7 +283,7 @@ function RateCalculator({ zoneId }: { zoneId: string }) {
           {results.map((r, i) => (
             <div key={i} className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-white">{r.name}</p>
+                <p className="text-xs font-semibold text-slate-900">{r.name}</p>
                 {r.carrier && <p className="text-[10px] text-gray-600">{r.carrier}</p>}
                 {(r.estDaysMin > 0 || r.estDaysMax > 0) && (
                   <p className="text-[10px] text-gray-600">{deliveryLabel(r.estDaysMin, r.estDaysMax)}</p>
@@ -343,11 +343,11 @@ export default function AdminShipping() {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-black text-white">Shipping</h1>
+          <h1 className="text-2xl font-black text-slate-900">Shipping</h1>
           <p className="text-xs text-gray-600 mt-0.5">Manage zones, carriers and multi-type rate rules</p>
         </div>
         <div className="flex items-center gap-2 text-xs text-gray-600">
-          <span className="px-2 py-1 rounded-lg" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}>
+          <span className="px-2 py-1 rounded-lg" style={{ background: '#FFF7F2', border: '1px solid #FFE4DC' }}>
             {totalZones} zones · {activeZones} active · {totalRates} rates
           </span>
         </div>
@@ -374,7 +374,7 @@ export default function AdminShipping() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Globe className="h-4 w-4" style={{ color: GOLD }} />
-                <span className="font-bold text-white text-sm">Shipping Zones</span>
+                <span className="font-bold text-slate-900 text-sm">Shipping Zones</span>
                 {zones && <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: 'rgba(233,30,140,0.08)', color: GOLD }}>{zones.length}</span>}
               </div>
               <button onClick={() => { setEditingZone(null); setShowZoneModal(true) }}
@@ -403,19 +403,19 @@ export default function AdminShipping() {
                     onClick={() => setSelectedZoneId(zone.id === selectedZoneId ? null : zone.id)}
                     className="px-4 py-3 rounded-xl cursor-pointer transition-all"
                     style={{
-                      border: selectedZoneId === zone.id ? `1.5px solid ${GOLD}` : '1px solid rgba(255,255,255,0.07)',
-                      background: selectedZoneId === zone.id ? 'rgba(233,30,140,0.05)' : 'rgba(255,255,255,0.02)',
+                      border: selectedZoneId === zone.id ? `1.5px solid ${GOLD}` : '1px solid #FFE4DC',
+                      background: selectedZoneId === zone.id ? 'rgba(233,30,140,0.05)' : '#FFFFFF',
                     }}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white text-sm">{zone.name}</span>
+                          <span className="font-semibold text-slate-900 text-sm">{zone.name}</span>
                           {!zone.isActive && <span className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(239,68,68,0.1)', color: '#f87171' }}>Inactive</span>}
                         </div>
                         {zone.description && <p className="text-xs text-gray-600 mt-0.5 line-clamp-1">{zone.description}</p>}
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {countries.slice(0, 5).map(c => (
-                            <span key={c} className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(255,255,255,0.06)', color: '#9ca3af' }}>{c}</span>
+                            <span key={c} className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: '#FFE4DC', color: '#9ca3af' }}>{c}</span>
                           ))}
                           {countries.length > 5 && <span className="text-[10px] text-gray-600">+{countries.length - 5}</span>}
                           {countries.length === 0 && <span className="text-[10px] text-gray-700 italic">All countries</span>}
@@ -459,7 +459,7 @@ export default function AdminShipping() {
             <div className="p-10 flex items-center justify-center" style={{ ...card, minHeight: 320 }}>
               <div className="text-center text-gray-700">
                 <Truck className="h-10 w-10 mx-auto mb-3 opacity-20" />
-                <p className="text-sm font-medium text-gray-500">Select a shipping zone</p>
+                <p className="text-sm font-medium text-slate-500">Select a shipping zone</p>
                 <p className="text-xs mt-1">to view and manage its rate rules</p>
               </div>
             </div>
@@ -470,7 +470,7 @@ export default function AdminShipping() {
                   <div>
                     <div className="flex items-center gap-2">
                       <Truck className="h-4 w-4" style={{ color: GOLD }} />
-                      <span className="font-bold text-white text-sm">{selectedZone?.name}</span>
+                      <span className="font-bold text-slate-900 text-sm">{selectedZone?.name}</span>
                     </div>
                     <p className="text-xs text-gray-600 mt-0.5">
                       {parseArr(selectedZone?.countries ?? '').join(', ') || 'All countries'}
@@ -482,7 +482,7 @@ export default function AdminShipping() {
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all"
                       style={showCalculator
                         ? { background: 'rgba(96,165,250,0.15)', color: '#60a5fa', border: '1px solid rgba(96,165,250,0.3)' }
-                        : { color: '#6b7280', border: '1px solid rgba(255,255,255,0.08)' }}>
+                        : { color: '#6b7280', border: '1px solid #FFE4DC' }}>
                       <Calculator className="h-3.5 w-3.5" /> Test Rates
                     </button>
                     <button onClick={() => { setEditingRate(null); setShowRateModal(true) }}
@@ -513,14 +513,14 @@ export default function AdminShipping() {
                 <div className="space-y-3">
                   {rates?.map(rate => (
                     <div key={rate.id} className="px-4 py-4 rounded-xl transition-all"
-                      style={{ border: '1px solid rgba(255,255,255,0.07)', background: 'rgba(255,255,255,0.02)' }}>
+                      style={{ border: '1px solid #FFE4DC', background: '#FFFFFF' }}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-white text-sm">{rate.name}</span>
+                            <span className="font-bold text-slate-900 text-sm">{rate.name}</span>
                             {rate.carrier && (
                               <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold"
-                                style={{ background: 'rgba(255,255,255,0.06)', color: '#9ca3af', border: '1px solid rgba(255,255,255,0.08)' }}>
+                                style={{ background: '#FFE4DC', color: '#9ca3af', border: '1px solid #FFE4DC' }}>
                                 {rate.carrier}
                               </span>
                             )}
@@ -595,10 +595,10 @@ function ZoneModal({ zone, onClose }: { zone?: ShippingZone; onClose: () => void
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4"
       style={{ background: 'rgba(0,0,0,0.88)', backdropFilter: 'blur(4px)' }}>
-      <div className="w-full max-w-lg" style={{ background: '#111', border: '1px solid rgba(233,30,140,0.18)', borderRadius: 20, overflow: 'hidden' }}>
-        <div className="flex items-center justify-between px-6 py-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          <h3 className="font-black text-white">{isEdit ? 'Edit Zone' : 'New Shipping Zone'}</h3>
-          <button onClick={onClose} className="text-gray-600 hover:text-white"><X className="h-5 w-5" /></button>
+      <div className="w-full max-w-lg" style={{ background: '#FFFFFF', border: '1px solid rgba(233,30,140,0.18)', borderRadius: 20, overflow: 'hidden' }}>
+        <div className="flex items-center justify-between px-6 py-5" style={{ borderBottom: '1px solid #FFE4DC' }}>
+          <h3 className="font-black text-slate-900">{isEdit ? 'Edit Zone' : 'New Shipping Zone'}</h3>
+          <button onClick={onClose} className="text-gray-600 hover:text-slate-900"><X className="h-5 w-5" /></button>
         </div>
 
         <div className="px-6 py-5 space-y-4 max-h-[75vh] overflow-y-auto">
@@ -624,25 +624,25 @@ function ZoneModal({ zone, onClose }: { zone?: ShippingZone; onClose: () => void
 
           <div>
             <Label>Zone Name *</Label>
-            <input className="dark-input mt-1" value={name} placeholder="West Malaysia" onChange={e => setName(e.target.value)} />
+            <input className="input mt-1" value={name} placeholder="West Malaysia" onChange={e => setName(e.target.value)} />
           </div>
           <div>
             <Label>Description</Label>
-            <input className="dark-input mt-1" value={description} placeholder="Peninsular Malaysia shipping zone" onChange={e => setDescription(e.target.value)} />
+            <input className="input mt-1" value={description} placeholder="Peninsular Malaysia shipping zone" onChange={e => setDescription(e.target.value)} />
           </div>
           <div>
             <Label>Countries (comma separated, empty = all)</Label>
-            <input className="dark-input mt-1" value={countries} placeholder="MY, SG, BN" onChange={e => setCountries(e.target.value)} />
+            <input className="input mt-1" value={countries} placeholder="MY, SG, BN" onChange={e => setCountries(e.target.value)} />
             <p className="text-[10px] text-gray-700 mt-1">ISO 3166-1 alpha-2 codes: MY, SG, BN, TH, ID, PH, AU, GB...</p>
           </div>
           <div>
             <Label>States / Regions (comma separated, empty = all states)</Label>
-            <input className="dark-input mt-1" value={states} placeholder="Selangor, Kuala Lumpur, Putrajaya" onChange={e => setStates(e.target.value)} />
+            <input className="input mt-1" value={states} placeholder="Selangor, Kuala Lumpur, Putrajaya" onChange={e => setStates(e.target.value)} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label>Sort Order</Label>
-              <input className="dark-input mt-1" type="number" value={sortOrder} onChange={e => setSortOrder(e.target.value)} />
+              <input className="input mt-1" type="number" value={sortOrder} onChange={e => setSortOrder(e.target.value)} />
             </div>
             <div className="flex items-end pb-1">
               <Toggle label="Active" on={isActive} onToggle={() => setIsActive(a => !a)} />
@@ -650,10 +650,10 @@ function ZoneModal({ zone, onClose }: { zone?: ShippingZone; onClose: () => void
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 px-6 py-4" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="flex items-center justify-end gap-3 px-6 py-4" style={{ borderTop: '1px solid #FFE4DC' }}>
           {save.isError && <span className="text-xs text-red-400 mr-auto">Failed to save zone.</span>}
-          <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm text-gray-500 hover:text-white"
-            style={{ border: '1px solid rgba(255,255,255,0.1)' }}>Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm text-slate-500 hover:text-slate-900"
+            style={{ border: '1px solid #FFE4DC' }}>Cancel</button>
           <button disabled={save.isPending || !name.trim()} onClick={() => save.mutate()}
             className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-black text-black disabled:opacity-60"
             style={{ background: `linear-gradient(135deg, ${ROSE}, ${PINK})` }}>
@@ -750,10 +750,10 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center px-4 py-6 overflow-y-auto"
       style={{ background: 'rgba(0,0,0,0.88)', backdropFilter: 'blur(4px)' }}>
-      <div className="w-full max-w-2xl mb-6" style={{ background: '#111', border: '1px solid rgba(233,30,140,0.18)', borderRadius: 20, overflow: 'hidden' }}>
-        <div className="flex items-center justify-between px-6 py-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-          <h3 className="font-black text-white">{isEdit ? 'Edit Rate' : 'New Rate Rule'}</h3>
-          <button onClick={onClose} className="text-gray-600 hover:text-white"><X className="h-5 w-5" /></button>
+      <div className="w-full max-w-2xl mb-6" style={{ background: '#FFFFFF', border: '1px solid rgba(233,30,140,0.18)', borderRadius: 20, overflow: 'hidden' }}>
+        <div className="flex items-center justify-between px-6 py-5" style={{ borderBottom: '1px solid #FFE4DC' }}>
+          <h3 className="font-black text-slate-900">{isEdit ? 'Edit Rate' : 'New Rate Rule'}</h3>
+          <button onClick={onClose} className="text-gray-600 hover:text-slate-900"><X className="h-5 w-5" /></button>
         </div>
 
         <div className="px-6 py-5 space-y-6">
@@ -761,12 +761,12 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label>Rate Name *</Label>
-              <input className="dark-input mt-1" value={name} placeholder="Standard Shipping" onChange={e => setName(e.target.value)} />
+              <input className="input mt-1" value={name} placeholder="Standard Shipping" onChange={e => setName(e.target.value)} />
             </div>
             <div>
               <Label>Carrier</Label>
               <div className="relative mt-1">
-                <input className="dark-input w-full" list="carrier-list" value={carrier} placeholder="J&T, Poslaju, DHL..." onChange={e => setCarrier(e.target.value)} />
+                <input className="input w-full" list="carrier-list" value={carrier} placeholder="J&T, Poslaju, DHL..." onChange={e => setCarrier(e.target.value)} />
                 <datalist id="carrier-list">
                   {CARRIER_PRESETS.map(c => <option key={c} value={c} />)}
                 </datalist>
@@ -785,7 +785,7 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
                     className="flex flex-col items-start gap-1 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-left"
                     style={rateType === rt
                       ? { background: `${i.color}15`, color: i.color, border: `1.5px solid ${i.color}40` }
-                      : { color: '#6b7280', border: '1px solid rgba(255,255,255,0.08)' }}>
+                      : { color: '#6b7280', border: '1px solid #FFE4DC' }}>
                     <span style={{ color: rateType === rt ? i.color : '#6b7280' }}>{i.icon}</span>
                     {i.label}
                   </button>
@@ -797,8 +797,8 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
               style={{ background: `${info.color}08`, border: `1px solid ${info.color}20` }}>
               <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" style={{ color: info.color }} />
               <div>
-                <p className="text-xs text-white">{info.description}</p>
-                <p className="text-[10px] text-gray-500 mt-0.5">{info.marketNote}</p>
+                <p className="text-xs text-slate-900">{info.description}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">{info.marketNote}</p>
               </div>
             </div>
           </div>
@@ -809,7 +809,7 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
           {rateType === 'flat' && (
             <div>
               <Label>Flat Rate (RM) *</Label>
-              <input className="dark-input mt-1 max-w-xs" type="number" step="0.01" min="0" value={flatRateRM}
+              <input className="input mt-1 max-w-xs" type="number" step="0.01" min="0" value={flatRateRM}
                 placeholder="8.00" onChange={e => setFlatRateRM(e.target.value)} />
             </div>
           )}
@@ -818,7 +818,7 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
           {rateType === 'free' && (
             <div>
               <Label>Min Order for Free Shipping (RM, 0 = always free)</Label>
-              <input className="dark-input mt-1 max-w-xs" type="number" step="0.01" min="0" value={minOrderRM}
+              <input className="input mt-1 max-w-xs" type="number" step="0.01" min="0" value={minOrderRM}
                 placeholder="100.00" onChange={e => setMinOrderRM(e.target.value)} />
               <p className="text-[10px] text-gray-700 mt-1">If not met, charge fallback flat rate below (optional).</p>
             </div>
@@ -841,17 +841,17 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
                     <div className="flex-1 grid grid-cols-3 gap-2">
                       <div>
                         {i === 0 && <p className="text-[10px] text-gray-600 mb-1">Min (kg)</p>}
-                        <input className="dark-input" type="number" step="0.1" min="0" value={tier.minKg}
+                        <input className="input" type="number" step="0.1" min="0" value={tier.minKg}
                           onChange={e => updateWeightTier(i, 'minKg', parseFloat(e.target.value) || 0)} />
                       </div>
                       <div>
                         {i === 0 && <p className="text-[10px] text-gray-600 mb-1">Max (kg, 0=∞)</p>}
-                        <input className="dark-input" type="number" step="0.1" min="0" value={tier.maxKg}
+                        <input className="input" type="number" step="0.1" min="0" value={tier.maxKg}
                           onChange={e => updateWeightTier(i, 'maxKg', parseFloat(e.target.value) || 0)} />
                       </div>
                       <div>
                         {i === 0 && <p className="text-[10px] text-gray-600 mb-1">Rate (RM)</p>}
-                        <input className="dark-input" type="number" step="0.01" min="0" value={tier.rateRM}
+                        <input className="input" type="number" step="0.01" min="0" value={tier.rateRM}
                           onChange={e => updateWeightTier(i, 'rateRM', parseFloat(e.target.value) || 0)} />
                       </div>
                     </div>
@@ -870,21 +870,21 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <Label>Base Fee (RM)</Label>
-                <input className="dark-input mt-1" type="number" step="0.01" min="0" value={flatRateRM}
+                <input className="input mt-1" type="number" step="0.01" min="0" value={flatRateRM}
                   placeholder="5.00" onChange={e => setFlatRateRM(e.target.value)} />
               </div>
               <div>
                 <Label>Free up to (kg)</Label>
-                <input className="dark-input mt-1" type="number" step="0.1" min="0" value={freeKgLimit}
+                <input className="input mt-1" type="number" step="0.1" min="0" value={freeKgLimit}
                   placeholder="1.0" onChange={e => setFreeKgLimit(e.target.value)} />
               </div>
               <div>
                 <Label>Rate per kg (RM)</Label>
-                <input className="dark-input mt-1" type="number" step="0.01" min="0" value={perKgRM}
+                <input className="input mt-1" type="number" step="0.01" min="0" value={perKgRM}
                   placeholder="2.00" onChange={e => setPerKgRM(e.target.value)} />
               </div>
-              <div className="col-span-3 px-3 py-2 rounded-lg text-[10px] text-gray-500"
-                style={{ background: 'rgba(255,255,255,0.03)' }}>
+              <div className="col-span-3 px-3 py-2 rounded-lg text-[10px] text-slate-500"
+                style={{ background: '#FFF7F2' }}>
                 Preview: RM {(parseFloat(flatRateRM) || 0).toFixed(2)} base + RM {(parseFloat(perKgRM) || 0).toFixed(2)}/kg above {parseFloat(freeKgLimit) || 0} kg free
               </div>
             </div>
@@ -896,37 +896,37 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label>Volumetric Divisor (cm³/kg)</Label>
-                  <input className="dark-input mt-1" type="number" step="100" min="100" value={volumetricDivisor}
+                  <input className="input mt-1" type="number" step="100" min="100" value={volumetricDivisor}
                     onChange={e => setVolumetricDivisor(e.target.value)} />
                   <p className="text-[10px] text-gray-700 mt-1">5000 = air freight standard · 6000 = road/ground</p>
                 </div>
                 <div>
                   <Label>Base Fee (RM, optional)</Label>
-                  <input className="dark-input mt-1" type="number" step="0.01" min="0" value={flatRateRM}
+                  <input className="input mt-1" type="number" step="0.01" min="0" value={flatRateRM}
                     placeholder="0.00" onChange={e => setFlatRateRM(e.target.value)} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label>Free kg threshold</Label>
-                  <input className="dark-input mt-1" type="number" step="0.1" min="0" value={freeKgLimit}
+                  <input className="input mt-1" type="number" step="0.1" min="0" value={freeKgLimit}
                     placeholder="0" onChange={e => setFreeKgLimit(e.target.value)} />
                 </div>
                 <div>
                   <Label>Rate per chargeable kg (RM)</Label>
-                  <input className="dark-input mt-1" type="number" step="0.01" min="0" value={perKgRM}
+                  <input className="input mt-1" type="number" step="0.01" min="0" value={perKgRM}
                     placeholder="2.00" onChange={e => setPerKgRM(e.target.value)} />
                 </div>
               </div>
-              <div className="px-3 py-2.5 rounded-xl text-xs text-gray-400" style={{ background: 'rgba(244,114,182,0.06)', border: '1px solid rgba(244,114,182,0.15)' }}>
-                <strong className="text-white">Volumetric weight</strong> = L×W×H (cm) ÷ {parseFloat(volumetricDivisor) || 5000}.
+              <div className="px-3 py-2.5 rounded-xl text-xs text-slate-500" style={{ background: 'rgba(244,114,182,0.06)', border: '1px solid rgba(244,114,182,0.15)' }}>
+                <strong className="text-slate-900">Volumetric weight</strong> = L×W×H (cm) ÷ {parseFloat(volumetricDivisor) || 5000}.
                 Carrier charges the <em>greater</em> of actual vs volumetric weight.
               </div>
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <Label>Weight Tiers (optional — overrides per-kg rate)</Label>
                   <button onClick={addWeightTier} className="text-xs flex items-center gap-1 px-2.5 py-1 rounded-lg"
-                    style={{ background: 'rgba(244,114,182,0.1)', color: '#C5963B', border: '1px solid rgba(244,114,182,0.2)' }}>
+                    style={{ background: 'rgba(244,114,182,0.1)', color: '#FFB800', border: '1px solid rgba(244,114,182,0.2)' }}>
                     <Plus className="h-3 w-3" /> Add Tier
                   </button>
                 </div>
@@ -936,17 +936,17 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
                       <div className="flex-1 grid grid-cols-3 gap-2">
                         <div>
                           {i === 0 && <p className="text-[10px] text-gray-600 mb-1">Min (kg)</p>}
-                          <input className="dark-input" type="number" step="0.1" min="0" value={tier.minKg}
+                          <input className="input" type="number" step="0.1" min="0" value={tier.minKg}
                             onChange={e => updateWeightTier(i, 'minKg', parseFloat(e.target.value) || 0)} />
                         </div>
                         <div>
                           {i === 0 && <p className="text-[10px] text-gray-600 mb-1">Max (kg, 0=∞)</p>}
-                          <input className="dark-input" type="number" step="0.1" min="0" value={tier.maxKg}
+                          <input className="input" type="number" step="0.1" min="0" value={tier.maxKg}
                             onChange={e => updateWeightTier(i, 'maxKg', parseFloat(e.target.value) || 0)} />
                         </div>
                         <div>
                           {i === 0 && <p className="text-[10px] text-gray-600 mb-1">Rate (RM)</p>}
-                          <input className="dark-input" type="number" step="0.01" min="0" value={tier.rateRM}
+                          <input className="input" type="number" step="0.01" min="0" value={tier.rateRM}
                             onChange={e => updateWeightTier(i, 'rateRM', parseFloat(e.target.value) || 0)} />
                         </div>
                       </div>
@@ -977,17 +977,17 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
                     <div className="flex-1 grid grid-cols-3 gap-2">
                       <div>
                         {i === 0 && <p className="text-[10px] text-gray-600 mb-1">Min (RM)</p>}
-                        <input className="dark-input" type="number" step="1" min="0" value={tier.minRM}
+                        <input className="input" type="number" step="1" min="0" value={tier.minRM}
                           onChange={e => updatePriceTier(i, 'minRM', parseFloat(e.target.value) || 0)} />
                       </div>
                       <div>
                         {i === 0 && <p className="text-[10px] text-gray-600 mb-1">Max (RM, 0=∞)</p>}
-                        <input className="dark-input" type="number" step="1" min="0" value={tier.maxRM}
+                        <input className="input" type="number" step="1" min="0" value={tier.maxRM}
                           onChange={e => updatePriceTier(i, 'maxRM', parseFloat(e.target.value) || 0)} />
                       </div>
                       <div>
                         {i === 0 && <p className="text-[10px] text-gray-600 mb-1">Rate (RM, 0=free)</p>}
-                        <input className="dark-input" type="number" step="0.01" min="0" value={tier.rateRM}
+                        <input className="input" type="number" step="0.01" min="0" value={tier.rateRM}
                           onChange={e => updatePriceTier(i, 'rateRM', parseFloat(e.target.value) || 0)} />
                       </div>
                     </div>
@@ -1006,15 +1006,15 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label>Fee per Item (RM) *</Label>
-                <input className="dark-input mt-1" type="number" step="0.01" min="0" value={perItemRM}
+                <input className="input mt-1" type="number" step="0.01" min="0" value={perItemRM}
                   placeholder="2.00" onChange={e => setPerItemRM(e.target.value)} />
               </div>
               <div>
                 <Label>Max Total Fee (RM, 0 = no cap)</Label>
-                <input className="dark-input mt-1" type="number" step="0.01" min="0" value={maxItemFee}
+                <input className="input mt-1" type="number" step="0.01" min="0" value={maxItemFee}
                   placeholder="15.00" onChange={e => setMaxItemFee(e.target.value)} />
               </div>
-              <div className="col-span-2 text-[10px] text-gray-600 px-3 py-2 rounded-lg" style={{ background: 'rgba(255,255,255,0.03)' }}>
+              <div className="col-span-2 text-[10px] text-gray-600 px-3 py-2 rounded-lg" style={{ background: '#FFF7F2' }}>
                 Preview: {parseInt(perItemRM) || 0} items × RM {parseFloat(perItemRM) || 0} = RM {((parseInt('1') || 1) * (parseFloat(perItemRM) || 0)).toFixed(2)}
                 {parseFloat(maxItemFee) > 0 && `, capped at RM ${parseFloat(maxItemFee).toFixed(2)}`}
               </div>
@@ -1027,24 +1027,24 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <Label>Flat COD Fee (RM)</Label>
-                  <input className="dark-input mt-1" type="number" step="0.01" min="0" value={codFeeRM}
+                  <input className="input mt-1" type="number" step="0.01" min="0" value={codFeeRM}
                     placeholder="3.00" onChange={e => setCodFeeRM(e.target.value)} />
                 </div>
                 <div>
                   <Label>% of Order Value</Label>
-                  <input className="dark-input mt-1" type="number" step="0.1" min="0" max="100" value={codFeePercent}
+                  <input className="input mt-1" type="number" step="0.1" min="0" max="100" value={codFeePercent}
                     placeholder="2.0" onChange={e => setCodFeePercent(e.target.value)} />
                 </div>
                 <div>
                   <Label>Max COD Fee (RM, 0=no cap)</Label>
-                  <input className="dark-input mt-1" type="number" step="0.01" min="0" value={codMaxFeeRM}
+                  <input className="input mt-1" type="number" step="0.01" min="0" value={codMaxFeeRM}
                     placeholder="15.00" onChange={e => setCodMaxFeeRM(e.target.value)} />
                 </div>
               </div>
               <div className="px-3 py-2.5 rounded-xl text-xs flex items-center gap-2"
                 style={{ background: 'rgba(248,113,113,0.06)', border: '1px solid rgba(248,113,113,0.15)' }}>
                 <AlertTriangle className="h-3.5 w-3.5 text-red-400 flex-shrink-0" />
-                <span className="text-gray-400">COD adds a collection handling fee on top of the delivery charge. Formula: RM {parseFloat(codFeeRM) || 0} + {parseFloat(codFeePercent) || 0}% of order value{parseFloat(codMaxFeeRM) > 0 ? `, max RM ${parseFloat(codMaxFeeRM)}` : ''}.</span>
+                <span className="text-slate-500">COD adds a collection handling fee on top of the delivery charge. Formula: RM {parseFloat(codFeeRM) || 0} + {parseFloat(codFeePercent) || 0}% of order value{parseFloat(codMaxFeeRM) > 0 ? `, max RM ${parseFloat(codMaxFeeRM)}` : ''}.</span>
               </div>
             </div>
           )}
@@ -1053,7 +1053,7 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
           {!['flat', 'free'].includes(rateType) && rateType !== 'flat_plus_kg' && (
             <div>
               <Label>Fallback Flat Rate (RM) — used if no tier matches</Label>
-              <input className="dark-input mt-1 max-w-xs" type="number" step="0.01" min="0" value={flatRateRM}
+              <input className="input mt-1 max-w-xs" type="number" step="0.01" min="0" value={flatRateRM}
                 placeholder="0.00" onChange={e => setFlatRateRM(e.target.value)} />
             </div>
           )}
@@ -1063,13 +1063,13 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-900">
               <div>
                 <Label>Min Order Condition (RM, 0 = none)</Label>
-                <input className="dark-input mt-1" type="number" step="0.01" min="0" value={minOrderRM}
+                <input className="input mt-1" type="number" step="0.01" min="0" value={minOrderRM}
                   placeholder="0.00" onChange={e => setMinOrderRM(e.target.value)} />
                 <p className="text-[10px] text-gray-700 mt-1">Rate only shown when order ≥ this amount</p>
               </div>
               <div>
                 <Label>Max Order Condition (RM, 0 = no max)</Label>
-                <input className="dark-input mt-1" type="number" step="0.01" min="0" value={maxOrderRM}
+                <input className="input mt-1" type="number" step="0.01" min="0" value={maxOrderRM}
                   placeholder="0.00" onChange={e => setMaxOrderRM(e.target.value)} />
                 <p className="text-[10px] text-gray-700 mt-1">Rate hidden when order exceeds this</p>
               </div>
@@ -1082,24 +1082,24 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <Label>Min days</Label>
-                <input className="dark-input mt-1" type="number" min="0" value={estDaysMin}
+                <input className="input mt-1" type="number" min="0" value={estDaysMin}
                   placeholder="1" onChange={e => setEstDaysMin(e.target.value)} />
               </div>
               <div>
                 <Label>Max days</Label>
-                <input className="dark-input mt-1" type="number" min="0" value={estDaysMax}
+                <input className="input mt-1" type="number" min="0" value={estDaysMax}
                   placeholder="3" onChange={e => setEstDaysMax(e.target.value)} />
               </div>
               <div>
                 <Label>Same-day cutoff</Label>
-                <input className="dark-input mt-1" type="time" value={cutoffTime}
+                <input className="input mt-1" type="time" value={cutoffTime}
                   onChange={e => setCutoffTime(e.target.value)} />
               </div>
             </div>
             {(estDaysMin || estDaysMax) && (
-              <div className="flex items-center gap-2 text-xs text-gray-400 px-3 py-2 rounded-lg" style={{ background: 'rgba(255,255,255,0.03)' }}>
+              <div className="flex items-center gap-2 text-xs text-slate-500 px-3 py-2 rounded-lg" style={{ background: '#FFF7F2' }}>
                 <CheckCircle className="h-3.5 w-3.5 text-green-400" />
-                Shown to customer as: <strong className="text-white ml-1">{deliveryLabel(parseInt(estDaysMin) || 0, parseInt(estDaysMax) || 0)}</strong>
+                Shown to customer as: <strong className="text-slate-900 ml-1">{deliveryLabel(parseInt(estDaysMin) || 0, parseInt(estDaysMax) || 0)}</strong>
                 {cutoffTime && <span className="text-gray-600"> · Order before {cutoffTime}</span>}
               </div>
             )}
@@ -1109,7 +1109,7 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
           <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-900">
             <div>
               <Label>Sort Order</Label>
-              <input className="dark-input mt-1" type="number" value={sortOrder} onChange={e => setSortOrder(e.target.value)} />
+              <input className="input mt-1" type="number" value={sortOrder} onChange={e => setSortOrder(e.target.value)} />
             </div>
             <div className="flex items-end pb-1">
               <Toggle label="Active" on={isActive} onToggle={() => setIsActive(a => !a)} />
@@ -1117,10 +1117,10 @@ function RateModal({ zoneId, rate, onClose }: { zoneId: string; rate?: ShippingR
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 px-6 py-4" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="flex items-center justify-end gap-3 px-6 py-4" style={{ borderTop: '1px solid #FFE4DC' }}>
           {save.isError && <span className="text-xs text-red-400 mr-auto">Failed to save rate.</span>}
-          <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm text-gray-500 hover:text-white"
-            style={{ border: '1px solid rgba(255,255,255,0.1)' }}>Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 rounded-xl text-sm text-slate-500 hover:text-slate-900"
+            style={{ border: '1px solid #FFE4DC' }}>Cancel</button>
           <button disabled={save.isPending || !name.trim()} onClick={() => save.mutate()}
             className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-black text-black disabled:opacity-60"
             style={{ background: `linear-gradient(135deg, ${ROSE}, ${PINK})` }}>

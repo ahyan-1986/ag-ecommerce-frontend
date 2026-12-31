@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { aiApi } from '../../api/ai'
 import { Send, Bot, User } from 'lucide-react'
 
-const ROSE = '#3A5D36'; const PINK = '#C5963B'; const GOLD = '#C5963B'
+const ROSE = '#FF5A36'; const PINK = '#FFB800'; const GOLD = '#FFB800'
 
 
 interface Message { role: 'user' | 'ai'; content: string }
@@ -35,9 +35,9 @@ export default function AdminAIAnalytics() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-black text-white">AI Analytics</h1>
+      <h1 className="text-2xl font-black text-slate-900">AI Analytics</h1>
       <div className="flex flex-col"
-        style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 16, padding: 24, height: 'calc(100vh - 200px)' }}>
+        style={{ background: '#FFFFFF', border: '1px solid #FFE4DC', borderRadius: 16, padding: 24, height: 'calc(100vh - 200px)' }}>
         <div className="flex-1 overflow-y-auto space-y-4 mb-4 min-h-0">
           {messages.length === 0 && (
             <div className="text-center py-16">
@@ -45,7 +45,7 @@ export default function AdminAIAnalytics() {
                 style={{ background: 'rgba(233,30,140,0.07)', border: '1px solid rgba(233,30,140,0.12)' }}>
                 <Bot className="h-8 w-8" style={{ color: GOLD }} />
               </div>
-              <p className="text-white font-semibold mb-2">Ask me anything about your business</p>
+              <p className="text-slate-900 font-semibold mb-2">Ask me anything about your business</p>
               <p className="text-sm text-gray-600">e.g. "What's my best-selling product?" or "Show me revenue trend"</p>
             </div>
           )}
@@ -60,13 +60,13 @@ export default function AdminAIAnalytics() {
               <div className="max-w-2xl px-4 py-3 rounded-2xl text-sm whitespace-pre-wrap"
                 style={msg.role === 'user'
                   ? { background: `linear-gradient(135deg, ${ROSE}, ${PINK})`, color: '#000', borderBottomRightRadius: 4 }
-                  : { background: 'rgba(255,255,255,0.05)', color: '#d1d5db', border: '1px solid rgba(255,255,255,0.08)', borderBottomLeftRadius: 4 }
+                  : { background: '#FFE4DC', color: '#d1d5db', border: '1px solid #FFE4DC', borderBottomLeftRadius: 4 }
                 }>
                 {msg.content}
               </div>
               {msg.role === 'user' && (
                 <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-1 bg-gray-800">
-                  <User className="h-4 w-4 text-gray-500" />
+                  <User className="h-4 w-4 text-slate-500" />
                 </div>
               )}
             </div>
@@ -77,16 +77,16 @@ export default function AdminAIAnalytics() {
                 style={{ background: 'rgba(233,30,140,0.08)', border: '1px solid rgba(233,30,140,0.18)' }}>
                 <Bot className="h-4 w-4" style={{ color: GOLD }} />
               </div>
-              <div className="px-4 py-3 rounded-2xl rounded-bl-sm" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <div className="px-4 py-3 rounded-2xl rounded-bl-sm" style={{ background: '#FFE4DC', border: '1px solid #FFE4DC' }}>
                 <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-t-transparent" style={{ borderColor: `${GOLD} transparent transparent transparent` }} />
               </div>
             </div>
           )}
           <div ref={bottomRef} />
         </div>
-        <div className="flex gap-3 pt-4" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="flex gap-3 pt-4" style={{ borderTop: '1px solid #FFE4DC' }}>
           <input
-            className="dark-input flex-1"
+            className="input flex-1"
             placeholder="Ask about your business..."
             value={input}
             onChange={(e) => setInput(e.target.value)}

@@ -1,110 +1,108 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { DollarSign, ShoppingCart, Users, Award, Clock, AlertTriangle, Megaphone, Play, ArrowRight } from 'lucide-react'
 import { ordersApi } from '../../api/orders'
 import { announcementApi } from '../../api/announcement'
-import { ShoppingCart, Users, Package, TrendingUp, Clock, AlertTriangle, Megaphone, Download } from 'lucide-react'
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
-
-// Use constant colors for the announcement widget
-const ROSE = '#3A5D36'
-const PINK = '#ff7eb3'
 
 export default function AdminDashboard() {
   const { data: stats, isLoading } = useQuery({
-    queryKey: ['admin', 'dashboard'],
+    queryKey: ['admin-dashboard'],
     queryFn: ordersApi.dashboardStats,
   })
-
   const { data: announcements = [] } = useQuery({
-    queryKey: ['active-announcements'],
+    queryKey: ['admin-dashboard-announcements'],
     queryFn: announcementApi.getActive,
   })
 
-  if (isLoading) return <div className="flex items-center justify-center h-64 text-gray-400">Loading...</div>
-  if (!stats) return null
+  if (isLoading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <span className="h-8 w-8 animate-spin rounded-full border-4 border-[#FF5A36] border-t-transparent" />
+      </div>
+    )
+  }
 
-  const monthlyRevenue = stats.monthlyRevenue ?? []
-
-  const statCards = [
-    { label: 'Total Orders',    value: stats.totalOrders,      icon: ShoppingCart,   color: 'text-blue-400' },
-    { label: 'Total Revenue',   value: `RM ${stats.totalRevenue.toFixed(2)}`, icon: TrendingUp, color: 'text-green-400' },
-    { label: 'Customers',       value: stats.totalCustomers,   icon: Users,          color: 'text-purple-400' },
-    { label: 'Consultants',     value: stats.totalDealers,     icon: Package,        color: 'text-pink-400' },
-    { label: 'Pending Orders',  value: stats.pendingOrders,    icon: Clock,          color: 'text-orange-400' },
-    { label: 'Low Stock Items', value: stats.lowStockProducts, icon: AlertTriangle,  color: 'text-red-400' },
+  const cards = [
+    { label: 'Total Revenue', value: `RM ${(stats?.totalRevenue ?? 0).toLocaleString('en-MY', { minimumFractionDigits: 2 })}`, icon: DollarSign, grad: 'from-[#FF5A36] to-[#FF8A00]' },
+    { label: 'Total Orders', value: stats?.totalOrders ?? 0, icon: ShoppingCart, grad: 'from-[#00C896] to-[#06B6D4]' },
+    { label: 'Active Members', value: stats?.totalCustomers ?? 0, icon: Users, grad: 'from-[#FFB800] to-[#F59E0B]' },
+    { label: 'Approved Dealers', value: stats?.totalDealers ?? 0, icon: Award, grad: 'from-[#8B5CF6] to-[#EC4899]' },
+    { label: 'Pending Orders', value: stats?.pendingOrders ?? 0, icon: Clock, grad: 'from-amber-400 to-orange-500' },
+    { label: 'Low Stock SKUs', value: stats?.lowStockProducts ?? 0, icon: AlertTriangle, grad: 'from-rose-500 to-pink-500' },
   ]
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-white">Dashboard</h1>
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-[#FF5A36]">Ascend Group Backoffice</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Executive Overview</h1>
+          <p className="text-xs text-slate-500 mt-1">Real-time e-commerce sales, member growth, and MLM bonus operations.</p>
+        </div>
+        <Link to="/admin/affiliate" className="btn-primary !py-2.5 !px-5 !text-xs">
+          <Play className="w-4 h-4" /> Run Daily Bonus Process <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      </div>
 
-      {/* Stat cards */}
+      {/* KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {statCards.map((card) => (
-          <div key={card.label} className="flex items-center gap-4 p-5 rounded-2xl"
-            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
-            <div className={`p-3 rounded-xl ${card.color}`}
-              style={{ background: 'rgba(255,255,255,0.05)' }}>
-              <card.icon className="h-5 w-5" />
-            </div>
+        {cards.map((c) => (
+          <div key={c.label} className="bg-white rounded-3xl border-2 border-orange-100 p-5 shadow-soft flex items-center justify-between">
             <div>
-              <p className="text-xs text-gray-500">{card.label}</p>
-              <p className="text-xl font-bold text-white">{card.value}</p>
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">{c.label}</p>
+              <p className="text-2xl font-black text-slate-900 mt-1">{c.value}</p>
+            </div>
+            <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${c.grad} text-white flex items-center justify-center shadow-sm`}>
+              <c.icon className="w-6 h-6" />
             </div>
           </div>
         ))}
       </div>
 
-      {/* Announcements */}
+      {/* Monthly Revenue Chart */}
+      <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 shadow-soft space-y-4">
+        <div>
+          <h2 className="text-base font-extrabold text-slate-900">Monthly Revenue (MYR)</h2>
+          <p className="text-xs text-slate-500">Sales trend across the last 12 months</p>
+        </div>
+        <div className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={stats?.monthlyRevenue ?? []}>
+              <defs>
+                <linearGradient id="agRevGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#FF5A36" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#FF5A36" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#FFE4DC" />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748B' }} />
+              <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+              <Tooltip
+                contentStyle={{ background: '#FFFFFF', border: '2px solid #FFE4DC', borderRadius: 16, color: '#0F172A' }}
+              />
+              <Area type="monotone" dataKey="revenue" stroke="#FF5A36" strokeWidth={3} fill="url(#agRevGrad)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Active Announcements */}
       {announcements.length > 0 && (
-        <div className="space-y-3">
-          {announcements.map(ann => (
-            <div key={ann.id} className="p-5 rounded-2xl relative overflow-hidden"
-              style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
-              <div className="absolute top-0 left-0 w-1.5 h-full" style={{ background: ROSE }} />
-              <div className="flex items-center gap-2 mb-2">
-                <Megaphone className="h-4 w-4" style={{ color: ROSE }} />
-                <h3 className="font-bold text-white text-sm">{ann.title}</h3>
-                <span className="text-[10px] text-gray-500 ml-auto">{new Date(ann.createdAt).toLocaleDateString()}</span>
+        <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 shadow-soft space-y-3">
+          <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <Megaphone className="w-4 h-4 text-[#FF5A36]" /> Active Member Announcements
+          </h2>
+          <div className="space-y-2">
+            {announcements.slice(0, 3).map((a) => (
+              <div key={a.id} className="rounded-2xl bg-orange-50/50 border border-orange-100 p-4">
+                <p className="font-extrabold text-sm text-slate-900">{a.title}</p>
+                <p className="text-xs text-slate-600 mt-1 line-clamp-2">{a.content}</p>
               </div>
-              <div className="prose prose-sm max-w-none text-gray-400 prose-p:text-sm prose-a:text-pink-400 hover:prose-a:text-pink-300 leading-relaxed" 
-                dangerouslySetInnerHTML={{ __html: ann.content }} />
-              {ann.attachmentUrl && (
-                <div className="mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                  <a href={ann.attachmentUrl} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
-                    style={{ background: 'rgba(233,30,140,0.1)', color: PINK }}>
-                    <Download className="h-3.5 w-3.5" />
-                    Download {ann.attachmentName || 'Attachment'}
-                  </a>
-                </div>
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
-
-      {/* Revenue chart */}
-      <div className="p-6 rounded-2xl" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
-        <h2 className="text-sm font-semibold text-gray-400 mb-4 tracking-widest uppercase">Monthly Revenue</h2>
-        {monthlyRevenue.length === 0
-          ? <p className="text-gray-700 text-sm py-10 text-center">No revenue data yet</p>
-          : (
-            <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={monthlyRevenue}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#6b7280' }} />
-                <YAxis tick={{ fontSize: 12, fill: '#6b7280' }} />
-                <Tooltip
-                  contentStyle={{ background: '#1F0A18', border: '1px solid rgba(233,30,140,0.25)', borderRadius: 8 }}
-                  labelStyle={{ color: '#9ca3af' }}
-                  formatter={(v) => [`RM ${Number(v).toFixed(2)}`, 'Revenue']}
-                />
-                <Line type="monotone" dataKey="revenue" stroke="#3A5D36" strokeWidth={2} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          )
-        }
-      </div>
     </div>
   )
 }

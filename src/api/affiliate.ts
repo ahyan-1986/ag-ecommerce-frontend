@@ -71,4 +71,26 @@ export const affiliateApi = {
 
   adminNetworkTree: (userId: string) =>
     apiClient.get<MLMTreeNode>(`/admin/affiliate/network/${userId}`).then((r) => r.data),
+
+  // ── Admin Daily Bonus Process (Aameba origin/dev) ──────────────────────────
+  listBonusRuns: (params?: { page?: number; pageSize?: number }) =>
+    apiClient.get<PaginatedResponse<any>>('/admin/bonus/runs', { params }).then((r) => r.data),
+
+  getBonusRunDetail: (id: string) =>
+    apiClient.get<any>(`/admin/bonus/runs/${id}`).then((r) => r.data),
+
+  calculateDailyBonus: (data: { stmtDate: string; isRerun?: boolean; includeAllUnbonused?: boolean }) =>
+    apiClient.post<any>('/admin/bonus/runs/calculate', data).then((r) => r.data),
+
+  confirmDailyBonus: (id: string) =>
+    apiClient.post<any>(`/admin/bonus/runs/${id}/confirm`).then((r) => r.data),
+
+  myBonusStatements: (params?: { page?: number; pageSize?: number }) =>
+    apiClient.get<PaginatedResponse<any>>('/me/bonus/statements', { params }).then((r) => r.data),
+
+  adminRankTrace: (userId: string) =>
+    apiClient.get<any>(`/admin/users/${userId}/rank-trace`).then((r) => r.data),
+
+  adminSetRank: (userId: string, rank: string) =>
+    apiClient.put(`/admin/users/${userId}/rank`, { rank }).then((r) => r.data),
 }

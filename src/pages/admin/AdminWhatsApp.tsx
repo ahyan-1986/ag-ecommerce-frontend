@@ -3,9 +3,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { whatsappApi } from '../../api/whatsapp'
 import { Send, Plus, Loader2, X } from 'lucide-react'
 
-const ROSE = '#3A5D36'; const PINK = '#C5963B';
+const ROSE = '#FF5A36'; const PINK = '#FFB800';
 
-const card = { background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 16, padding: 24 } as const
+const card = { background: '#FFFFFF', border: '1px solid #FFE4DC', borderRadius: 16, padding: 24 } as const
 const th = 'pb-3 pr-4 text-left text-xs font-bold tracking-widest uppercase text-gray-600'
 const td = 'py-3 pr-4 text-sm'
 
@@ -25,7 +25,7 @@ export default function AdminWhatsApp() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-black text-white">WhatsApp Blast</h1>
+        <h1 className="text-2xl font-black text-slate-900">WhatsApp Blast</h1>
         <button onClick={() => setShowBlast(true)}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-black text-black"
           style={{ background: `linear-gradient(135deg, ${ROSE}, ${PINK})` }}>
@@ -44,7 +44,7 @@ export default function AdminWhatsApp() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                <tr style={{ borderBottom: '1px solid #FFE4DC' }}>
                   <th className={th}>Template</th>
                   <th className={th}>Recipients</th>
                   <th className={th}>Sent / Failed</th>
@@ -57,12 +57,12 @@ export default function AdminWhatsApp() {
                   <tr><td colSpan={5} className="py-10 text-center text-gray-700 text-sm">No blasts yet</td></tr>
                 )}
                 {blasts?.items?.map((blast) => (
-                  <tr key={blast.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
+                  <tr key={blast.id} style={{ borderBottom: '1px solid #FFF7F2' }}
                     onMouseEnter={e => (e.currentTarget.style.background = 'rgba(212,175,55,0.02)')}
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-                    <td className={td + ' text-white font-medium'}>{blast.templateName}</td>
-                    <td className={td + ' text-gray-400'}>{blast.recipientCount}</td>
-                    <td className={td + ' text-gray-400'}>
+                    <td className={td + ' text-slate-900 font-medium'}>{blast.templateName}</td>
+                    <td className={td + ' text-slate-500'}>{blast.recipientCount}</td>
+                    <td className={td + ' text-slate-500'}>
                       <span style={{ color: '#4ade80' }}>{blast.sentCount}</span> / <span style={{ color: '#f87171' }}>{blast.failedCount}</span>
                     </td>
                     <td className={td}>
@@ -98,7 +98,7 @@ function CreateBlastModal({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient()
   const [templateName, setTemplateName] = useState('')
   const [audience, setAudience] = useState('all')
-  const ROSE = '#3A5D36'; const PINK = '#C5963B';
+  const ROSE = '#FF5A36'; const PINK = '#FFB800';
   
 
   const create = useMutation({
@@ -108,19 +108,19 @@ function CreateBlastModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4" style={{ background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(4px)' }}>
-      <div style={{ background: '#111', border: '1px solid rgba(233,30,140,0.18)', borderRadius: 20, padding: 32, width: '100%', maxWidth: 400 }}>
+      <div style={{ background: '#FFFFFF', border: '1px solid rgba(233,30,140,0.18)', borderRadius: 20, padding: 32, width: '100%', maxWidth: 400 }}>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-black text-white">Create WhatsApp Blast</h2>
-          <button onClick={onClose} className="text-gray-600 hover:text-white transition-colors"><X className="h-5 w-5" /></button>
+          <h2 className="text-lg font-black text-slate-900">Create WhatsApp Blast</h2>
+          <button onClick={onClose} className="text-gray-600 hover:text-slate-900 transition-colors"><X className="h-5 w-5" /></button>
         </div>
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Template Name</label>
-            <input className="dark-input" value={templateName} placeholder="WhatsApp template name" onChange={(e) => setTemplateName(e.target.value)} />
+            <input className="input" value={templateName} placeholder="WhatsApp template name" onChange={(e) => setTemplateName(e.target.value)} />
           </div>
           <div>
             <label className="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Audience</label>
-            <select className="dark-select" value={audience} onChange={(e) => setAudience(e.target.value)}>
+            <select className="input" value={audience} onChange={(e) => setAudience(e.target.value)}>
               <option value="all">All Customers</option>
               <option value="customers">Customers Only</option>
               <option value="dealers">Consultants Only</option>
@@ -128,8 +128,8 @@ function CreateBlastModal({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         <div className="flex gap-3 mt-6 justify-end">
-          <button onClick={onClose} className="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-white transition-colors"
-            style={{ border: '1px solid rgba(255,255,255,0.1)' }}>Cancel</button>
+          <button onClick={onClose} className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-900 transition-colors"
+            style={{ border: '1px solid #FFE4DC' }}>Cancel</button>
           <button disabled={create.isPending} onClick={() => create.mutate()}
             className="px-5 py-2.5 rounded-xl text-sm font-black text-black disabled:opacity-60"
             style={{ background: `linear-gradient(135deg, ${ROSE}, ${PINK})` }}>

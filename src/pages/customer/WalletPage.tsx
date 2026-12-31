@@ -1,148 +1,167 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
+import { Activity, FileText, Gift, ArrowRight } from 'lucide-react'
 import { walletApi } from '../../api/wallet'
-import { Wallet, ArrowDownRight, ArrowUpRight, History, CreditCard, Sparkles } from 'lucide-react'
-
-const OLIVE = '#2F4C2C'
-const GOLD  = '#C5963B'
+import { affiliateApi } from '../../api/affiliate'
+import { TierBadge } from '../../components/tier/TierBadge'
 
 export default function WalletPage() {
+  const [tab, setTab] = useState<'activities' | 'statements'>('activities')
   const [page, setPage] = useState(1)
 
-  const { data: wallet, isLoading: loadingWallet } = useQuery({
-    queryKey: ['myWallet'],
+  const { data: wallet } = useQuery({
+    queryKey: ['my-wallet'],
     queryFn: walletApi.getMyWallet,
   })
-
-  const { data: txData, isLoading: loadingTxs } = useQuery({
-    queryKey: ['myWalletTxs', page],
-    queryFn: () => walletApi.getMyTransactions({ page, pageSize: 10 }),
+  const { data: txData, isLoading: txLoading } = useQuery({
+    queryKey: ['my-wallet-txs', page],
+    queryFn: () => walletApi.getMyTransactions({ page, pageSize: 20 }),
+    enabled: tab === 'activities',
+  })
+  const { data: stmtData, isLoading: stmtLoading } = useQuery({
+    queryKey: ['my-bonus-statements'],
+    queryFn: () => affiliateApi.myBonusStatements({ page: 1, pageSize: 30 }),
+    enabled: tab === 'statements',
   })
 
   return (
     <div className="space-y-6">
-      
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-gray-900">Dompet Digital Saya</h1>
-          <p className="text-xs text-gray-500 mt-0.5">Pantau baki tunai e-dompet, komisen affiliate, dan mata ganjaran</p>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-[#FF5A36]">Loyalty &amp; Rewards</p>
+          <h1 className="text-3xl font-extrabold text-slate-900 mt-1">Recent Loyalty Points Activities</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Track every Rebate Bonus (RB), Leadership Bonus (LRB), checkout redemption, and confirmed daily statement.
+          </p>
+        </div>
+        <Link to="/withdrawals" className="btn-mint !py-2.5 !px-5 !text-xs self-start">
+          <Gift className="w-4 h-4" /> Redeem Rewards <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      </div>
+
+      {/* Balance Banner */}
+      <div className="rounded-3xl bg-gradient-to-r from-[#FFF4F1] via-[#FFFBEB] to-[#ECFEF9] border-2 border-orange-100 p-6 flex flex-wrap items-center justify-between gap-4 shadow-soft">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Available Loyalty Points</p>
+          <p className="text-4xl font-black text-slate-900 mt-1">
+            {(wallet?.pointsBalance ?? 0).toFixed(2)} <span className="text-base font-bold text-slate-400">pts</span>
+          </p>
+        </div>
+        <div className="flex gap-2 bg-white p-1.5 rounded-2xl border border-orange-100">
+          <button
+            onClick={() => setTab('activities')}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+              tab === 'activities' ? 'bg-[#FF5A36] text-white' : 'text-slate-600 hover:bg-orange-50'
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5" /> Points Activities
+          </button>
+          <button
+            onClick={() => setTab('statements')}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+              tab === 'statements' ? 'bg-[#FF5A36] text-white' : 'text-slate-600 hover:bg-orange-50'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" /> Daily Bonus Statements
+          </button>
         </div>
       </div>
 
-      {/* Balances Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        
-        {/* RM Cash / Commission Balance */}
-        <div className="bg-white rounded-3xl p-6 border border-emerald-900/10 shadow-xs flex items-center gap-5">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-md"
-            style={{ background: `linear-gradient(135deg, ${OLIVE}, #4E7749)` }}>
-            <CreditCard className="h-6 w-6 text-amber-300" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Baki Tunai Dompet (RM)</p>
-            {loadingWallet ? (
-              <div className="h-8 w-28 bg-gray-100 rounded animate-pulse" />
-            ) : (
-              <p className="text-2xl sm:text-3xl font-black text-emerald-950">
-                RM {wallet?.rmBalance?.toFixed(2) || '0.00'}
-              </p>
-            )}
-          </div>
+      {tab === 'activities' && (
+        <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 shadow-soft overflow-x-auto">
+          {txLoading ? (
+            <p className="text-sm text-slate-400 py-8 text-center">Loading activities...</p>
+          ) : !txData?.items?.length ? (
+            <p className="text-sm text-slate-400 py-8 text-center">No loyalty point activities yet.</p>
+          ) : (
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-orange-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <th className="py-3 pr-4">Date</th>
+                  <th className="py-3 pr-4">Order / Ref No.</th>
+                  <th className="py-3 pr-4">Source</th>
+                  <th className="py-3 pr-4">Description</th>
+                  <th className="py-3 text-right">Points</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-orange-50">
+                {txData.items.map((tx) => (
+                  <tr key={tx.id} className="hover:bg-orange-50/40">
+                    <td className="py-3.5 pr-4 text-slate-500 whitespace-nowrap">
+                      {new Date(tx.createdAt).toLocaleString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    </td>
+                    <td className="py-3.5 pr-4 font-mono font-bold text-slate-800">
+                      {tx.orderNo || tx.refId || '—'}
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                          tx.type === 'leadership_bonus'
+                            ? 'bg-violet-100 text-violet-700'
+                            : tx.type === 'rebate_bonus' || tx.type === 'guest_rebate'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-orange-100 text-[#E84420]'
+                        }`}
+                      >
+                        {tx.type.replace(/_/g, ' ')}
+                      </span>
+                    </td>
+                    <td className="py-3.5 pr-4 font-semibold text-slate-700">{tx.description}</td>
+                    <td className={`py-3.5 text-right font-black text-sm whitespace-nowrap ${tx.amount >= 0 ? 'text-[#00A37B]' : 'text-rose-500'}`}>
+                      {tx.amount >= 0 ? `+${tx.amount.toFixed(2)}` : tx.amount.toFixed(2)} pts
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {txData && txData.total > 20 && (
+            <div className="pt-4 flex justify-end gap-2">
+              <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="btn-outline !py-1.5 !px-3 !text-xs">Prev</button>
+              <button disabled={page * 20 >= txData.total} onClick={() => setPage((p) => p + 1)} className="btn-outline !py-1.5 !px-3 !text-xs">Next</button>
+            </div>
+          )}
         </div>
+      )}
 
-        {/* Wellness Points Balance */}
-        <div className="bg-white rounded-3xl p-6 border border-emerald-900/10 shadow-xs flex items-center gap-5">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-md"
-            style={{ background: `linear-gradient(135deg, ${GOLD}, #D4AF37)` }}>
-            <Sparkles className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Mata Ganjaran (Points)</p>
-            {loadingWallet ? (
-              <div className="h-8 w-28 bg-gray-100 rounded animate-pulse" />
-            ) : (
-              <p className="text-2xl sm:text-3xl font-black text-gray-900">
-                {wallet?.pointsBalance?.toLocaleString() || '0'} PTS
-              </p>
-            )}
-          </div>
+      {tab === 'statements' && (
+        <div className="bg-white rounded-3xl border-2 border-orange-100 p-6 shadow-soft overflow-x-auto">
+          {stmtLoading ? (
+            <p className="text-sm text-slate-400 py-8 text-center">Loading statements...</p>
+          ) : !stmtData?.items?.length ? (
+            <p className="text-sm text-slate-400 py-8 text-center">No confirmed daily bonus statements yet.</p>
+          ) : (
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-orange-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <th className="py-3 pr-4">Statement Date</th>
+                  <th className="py-3 pr-4">Rank</th>
+                  <th className="py-3 pr-4 text-right">PBV</th>
+                  <th className="py-3 pr-4 text-right">GBV</th>
+                  <th className="py-3 pr-4 text-right">Rebate (RB)</th>
+                  <th className="py-3 pr-4 text-right">Leadership (LRB)</th>
+                  <th className="py-3 text-right">Total Points</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-orange-50">
+                {stmtData.items.map((st: any) => (
+                  <tr key={st.id} className="hover:bg-orange-50/40">
+                    <td className="py-3.5 pr-4 font-mono font-extrabold text-slate-900">{st.stmtDate}</td>
+                    <td className="py-3.5 pr-4"><TierBadge rank={st.highestRank} size="xs" /></td>
+                    <td className="py-3.5 pr-4 text-right font-semibold">{st.pbv.toFixed(2)}</td>
+                    <td className="py-3.5 pr-4 text-right font-semibold">{st.gbv.toFixed(2)}</td>
+                    <td className="py-3.5 pr-4 text-right font-bold text-[#00A37B]">{st.rebateBonus.toFixed(2)}</td>
+                    <td className="py-3.5 pr-4 text-right font-bold text-violet-600">{st.leadershipBonus.toFixed(2)}</td>
+                    <td className="py-3.5 text-right font-black text-slate-900">{st.totalBonus.toFixed(2)} pts</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
-
-      </div>
-
-      {/* Transactions */}
-      <div className="bg-white rounded-3xl shadow-xs border border-emerald-900/10 overflow-hidden">
-        <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-          <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-            <History className="h-4 w-4 text-emerald-800" /> Sejarah Transaksi Dompet
-          </h2>
-        </div>
-
-        {loadingTxs ? (
-          <div className="p-8 flex justify-center">
-            <div className="w-6 h-6 border-2 border-emerald-700 border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : !txData?.items?.length ? (
-          <div className="p-12 text-center text-gray-400 text-xs">
-            <Wallet className="h-10 w-10 mx-auto text-gray-300 mb-3 opacity-60" />
-            <p>Tiada rekod transaksi dompet ditemui.</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-100">
-            {txData.items.map((tx: any) => {
-              const isCredit = tx.type === 'credit' || tx.type === 'deposit' || tx.type === 'commission'
-              return (
-                <div key={tx.id} className="p-4 flex items-center justify-between hover:bg-gray-50/50 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      isCredit ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
-                    }`}>
-                      {isCredit ? <ArrowDownRight className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-gray-900">{tx.description || tx.type}</p>
-                      <p className="text-[10px] text-gray-400">
-                        {new Date(tx.createdAt).toLocaleDateString('ms-MY', {
-                          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className={`text-xs font-black ${isCredit ? 'text-emerald-700' : 'text-rose-700'}`}>
-                      {isCredit ? '+' : '-'} RM {Math.abs(tx.amount || 0).toFixed(2)}
-                    </p>
-                    <p className="text-[10px] text-gray-400 capitalize">{tx.status}</p>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Pagination */}
-        {(txData?.totalPages ?? 1) > 1 && (
-          <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs">
-            <button
-              onClick={() => setPage(p => Math.max(1, p - 1))}
-              disabled={page <= 1}
-              className="px-3 py-1.5 bg-white border border-gray-200 rounded-xl font-bold disabled:opacity-50"
-            >
-              Sebelumnya
-            </button>
-            <span className="text-gray-500">Muka {page} / {txData?.totalPages}</span>
-            <button
-              onClick={() => setPage(p => Math.min(txData?.totalPages ?? 1, p + 1))}
-              disabled={page >= (txData?.totalPages ?? 1)}
-              className="px-3 py-1.5 bg-white border border-gray-200 rounded-xl font-bold disabled:opacity-50"
-            >
-              Seterusnya
-            </button>
-          </div>
-        )}
-      </div>
-
+      )}
     </div>
   )
 }

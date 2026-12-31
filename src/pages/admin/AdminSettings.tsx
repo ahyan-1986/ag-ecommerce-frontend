@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query'
 import { usersApi } from '../../api/users'
 import { CheckCircle } from 'lucide-react'
 
-const ROSE = '#3A5D36'; const PINK = '#C5963B';
+const ROSE = '#FF5A36'; const PINK = '#FFB800';
 
 
 export default function AdminSettings() {
@@ -20,17 +20,17 @@ export default function AdminSettings() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-black text-white">Settings</h1>
-      <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 16, padding: 24 }}>
+      <h1 className="text-2xl font-black text-slate-900">Settings</h1>
+      <div style={{ background: '#FFFFFF', border: '1px solid #FFE4DC', borderRadius: 16, padding: 24 }}>
         <p className="text-xs font-bold tracking-widest uppercase text-gray-600 mb-5">Profile</p>
         <div className="space-y-4 max-w-sm">
           <div>
             <label className="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">First Name</label>
-            <input className="dark-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            <input className="input" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
           </div>
           <div>
             <label className="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Last Name</label>
-            <input className="dark-input" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+            <input className="input" value={lastName} onChange={(e) => setLastName(e.target.value)} />
           </div>
           {success && (
             <div className="flex items-center gap-2 text-sm text-green-400">

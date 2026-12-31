@@ -9,9 +9,9 @@ import {
   BarChart3, ShoppingBag, Activity, ClipboardList, ArrowDownToLine
 } from 'lucide-react'
 
-const ROSE = '#3A5D36'; const PINK = '#C5963B'; const GOLD = '#C5963B'
+const ROSE = '#FF5A36'; const PINK = '#FFB800'; const GOLD = '#FFB800'
 
-const card = { background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 16 } as const
+const card = { background: '#FFFFFF', border: '1px solid #FFE4DC', borderRadius: 16 } as const
 const th = 'pb-3 pr-3 text-left text-[10px] font-bold tracking-widest uppercase text-gray-600 whitespace-nowrap'
 const td = 'py-3 pr-3 text-sm'
 
@@ -83,12 +83,12 @@ export default function AdminInventory() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-white">Inventory</h1>
+        <h1 className="text-2xl font-black text-slate-900">Inventory</h1>
         <p className="text-xs text-gray-600 mt-0.5">Real-time stock management, bulk receiving, movements, and alerts</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1 p-1 rounded-xl w-fit" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+      <div className="flex flex-wrap gap-1 p-1 rounded-xl w-fit" style={{ background: '#FFF7F2', border: '1px solid #FFE4DC' }}>
         {TABS.map(t => (
           <button key={t.value} onClick={() => setTab(t.value)}
             className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all"
@@ -141,7 +141,7 @@ function OverviewTab() {
       {/* KPI row */}
       <div className="flex items-center justify-between mb-1">
         <p className="text-xs font-bold uppercase tracking-widest text-gray-600">Inventory Health</p>
-        <button onClick={() => refetch()} className="text-gray-600 hover:text-white transition-colors"><RefreshCw className="h-4 w-4" /></button>
+        <button onClick={() => refetch()} className="text-gray-600 hover:text-slate-900 transition-colors"><RefreshCw className="h-4 w-4" /></button>
       </div>
 
       {isLoading ? (
@@ -154,7 +154,7 @@ function OverviewTab() {
                 <span className="text-[10px] font-bold uppercase tracking-widest text-gray-600">{label}</span>
                 <Icon className="h-4 w-4" style={{ color }} />
               </div>
-              <p className="text-2xl font-black text-white">{value}</p>
+              <p className="text-2xl font-black text-slate-900">{value}</p>
               <p className="text-[10px] text-gray-600 mt-1">{subtext}</p>
             </div>
           ))}
@@ -167,7 +167,7 @@ function OverviewTab() {
         <div className="rounded-2xl" style={card}>
           <div className="px-5 py-4 border-b border-gray-900 flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-yellow-400" />
-            <span className="text-sm font-bold text-white">Stock Alerts</span>
+            <span className="text-sm font-bold text-slate-900">Stock Alerts</span>
             {lowStockData && (
               <span className="ml-auto text-xs px-2 py-0.5 rounded-full font-bold"
                 style={{ background: 'rgba(251,191,36,0.1)', color: '#fbbf24' }}>
@@ -188,7 +188,7 @@ function OverviewTab() {
                 <div key={item.variantId} className="px-5 py-3 flex items-center justify-between hover:bg-white/[0.01] transition-colors">
                   <div>
                     <p className="text-xs font-semibold text-gray-200">{item.productName}</p>
-                    <p className="text-[10px] text-gray-500 font-mono">{item.sku} — {item.variantName}</p>
+                    <p className="text-[10px] text-slate-500 font-mono">{item.sku} — {item.variantName}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-black" style={{ color: isOut ? '#f87171' : '#fbbf24' }}>
@@ -206,7 +206,7 @@ function OverviewTab() {
         <div className="rounded-2xl" style={card}>
           <div className="px-5 py-4 border-b border-gray-900 flex items-center gap-2">
             <ClipboardList className="h-4 w-4" style={{ color: GOLD }} />
-            <span className="text-sm font-bold text-white">Recent Movements</span>
+            <span className="text-sm font-bold text-slate-900">Recent Movements</span>
           </div>
           <div className="divide-y divide-gray-900/60">
             {(!recentMovements?.items?.length) && (
@@ -221,7 +221,7 @@ function OverviewTab() {
                       {mt.icon} {mt.label}
                     </span>
                     <div>
-                      <p className="text-xs text-gray-300">{m.variant?.name ?? m.variantId.slice(0, 8)}</p>
+                      <p className="text-xs text-slate-700">{m.variant?.name ?? m.variantId.slice(0, 8)}</p>
                       <p className="text-[10px] text-gray-600">{new Date(m.createdAt).toLocaleDateString('en-MY', { day: '2-digit', month: 'short' })}</p>
                     </div>
                   </div>
@@ -263,7 +263,7 @@ function StockLevelsTab({ onAdjust: _onAdjust }: { onAdjust: () => void }) {
     <div className="space-y-4">
       {/* Mini KPI */}
       <div className="flex gap-4 flex-wrap">
-        <div className="text-xs text-gray-500"><span className="text-white font-bold">{totalVariants}</span> variants loaded</div>
+        <div className="text-xs text-slate-500"><span className="text-slate-900 font-bold">{totalVariants}</span> variants loaded</div>
         {zeroVariants > 0 && (
           <div className="text-xs text-red-400 flex items-center gap-1">
             <AlertTriangle className="h-3 w-3" /> <span className="font-bold">{zeroVariants}</span> out of stock
@@ -275,7 +275,7 @@ function StockLevelsTab({ onAdjust: _onAdjust }: { onAdjust: () => void }) {
         <div className="p-5 border-b border-gray-900 flex items-center gap-3">
           <div className="relative flex-1 max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
-            <input className="dark-input w-full" style={{ paddingLeft: 40 }} placeholder="Search product / SKU..."
+            <input className="input w-full" style={{ paddingLeft: 40 }} placeholder="Search product / SKU..."
               value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
@@ -286,7 +286,7 @@ function StockLevelsTab({ onAdjust: _onAdjust }: { onAdjust: () => void }) {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                <tr style={{ borderBottom: '1px solid #FFE4DC' }}>
                   <th className={th + " pl-5"}>Product</th>
                   <th className={th}>Variant / SKU</th>
                   <th className={th}>Retail Price</th>
@@ -307,17 +307,17 @@ function StockLevelsTab({ onAdjust: _onAdjust }: { onAdjust: () => void }) {
                     const isLow = v.stockOnHand <= v.lowStockAlert && v.stockOnHand > 0
                     const isOut = v.stockOnHand === 0
                     return (
-                      <tr key={v.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
+                      <tr key={v.id} style={{ borderBottom: '1px solid #FFF7F2' }}
                         className="hover:bg-white/[0.015] transition-colors">
                         <td className={td + " pl-5"}>
                           {vi === 0 ? (
-                            <div className="font-semibold text-white text-sm leading-tight">{p.name}</div>
+                            <div className="font-semibold text-slate-900 text-sm leading-tight">{p.name}</div>
                           ) : (
                             <div className="text-gray-700 text-xs pl-2">↳</div>
                           )}
                         </td>
                         <td className={td}>
-                          <div className="text-white text-sm">{v.name}</div>
+                          <div className="text-slate-900 text-sm">{v.name}</div>
                           <div className="text-xs text-gray-600 font-mono mt-0.5">{v.sku}</div>
                         </td>
                         <td className={td}>
@@ -332,7 +332,7 @@ function StockLevelsTab({ onAdjust: _onAdjust }: { onAdjust: () => void }) {
                             {isLow && !isOut && <span className="text-[10px] font-bold text-yellow-400 bg-yellow-900/20 px-1.5 py-0.5 rounded">LOW</span>}
                           </div>
                         </td>
-                        <td className={td}><span className="text-xs text-gray-500">{v.stockReserved}</span></td>
+                        <td className={td}><span className="text-xs text-slate-500">{v.stockReserved}</span></td>
                         <td className={td}>
                           <span className="text-sm font-bold" style={{ color: available <= 0 ? '#f87171' : '#4ade80' }}>
                             {Math.max(0, available)}
@@ -387,14 +387,14 @@ function LowStockTab() {
       <div className="px-5 py-4 border-b border-gray-900 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-yellow-400" />
-          <span className="text-sm font-bold text-white">Variants at or below alert threshold</span>
+          <span className="text-sm font-bold text-slate-900">Variants at or below alert threshold</span>
           {data && (
             <span className="text-xs px-2 py-0.5 rounded-full font-bold" style={{ background: 'rgba(251,191,36,0.1)', color: '#fbbf24' }}>
               {data.length}
             </span>
           )}
         </div>
-        <button onClick={() => refetch()} className="text-gray-600 hover:text-white transition-colors">
+        <button onClick={() => refetch()} className="text-gray-600 hover:text-slate-900 transition-colors">
           <RefreshCw className="h-4 w-4" />
         </button>
       </div>
@@ -412,7 +412,7 @@ function LowStockTab() {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+              <tr style={{ borderBottom: '1px solid #FFE4DC' }}>
                 <th className={th + " pl-5"}>Product</th>
                 <th className={th}>Variant</th>
                 <th className={th}>SKU</th>
@@ -428,10 +428,10 @@ function LowStockTab() {
                 const urgency = item.stockOnHand === 0 ? 'Out of Stock' : pct <= 30 ? 'Critical' : 'Low'
                 const urgencyColor = item.stockOnHand === 0 ? '#f87171' : pct <= 30 ? '#fb923c' : '#fbbf24'
                 return (
-                  <tr key={item.variantId} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
+                  <tr key={item.variantId} style={{ borderBottom: '1px solid #FFF7F2' }}
                     className="hover:bg-white/[0.015] transition-colors">
-                    <td className={td + " pl-5"}><span className="font-semibold text-white">{item.productName}</span></td>
-                    <td className={td}><span className="text-gray-300">{item.variantName}</span></td>
+                    <td className={td + " pl-5"}><span className="font-semibold text-slate-900">{item.productName}</span></td>
+                    <td className={td}><span className="text-slate-700">{item.variantName}</span></td>
                     <td className={td}><span className="font-mono text-xs text-gray-600">{item.sku}</span></td>
                     <td className={td}>
                       <div>
@@ -441,7 +441,7 @@ function LowStockTab() {
                         </div>
                       </div>
                     </td>
-                    <td className={td}><span className="text-gray-500">{item.lowStockAlert}</span></td>
+                    <td className={td}><span className="text-slate-500">{item.lowStockAlert}</span></td>
                     <td className={td}>
                       <span className="text-xs px-2.5 py-1 rounded-full font-black uppercase tracking-wider"
                         style={{ background: `${urgencyColor}18`, color: urgencyColor }}>
@@ -491,7 +491,7 @@ function MovementsTab() {
     <div style={{ ...card, overflow: 'hidden' }}>
       {/* Filters */}
       <div className="px-5 py-4 border-b border-gray-900 flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="flex gap-1 p-1 rounded-xl" style={{ background: '#FFF7F2', border: '1px solid #FFE4DC' }}>
           <button onClick={() => { setTypeFilter(''); setPage(1) }}
             className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all"
             style={typeFilter === '' ? { background: `linear-gradient(135deg, ${ROSE}, ${PINK})`, color: '#000' } : { color: '#6b7280' }}>
@@ -515,7 +515,7 @@ function MovementsTab() {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+              <tr style={{ borderBottom: '1px solid #FFE4DC' }}>
                 <th className={th + " pl-5"}>Date/Time</th>
                 <th className={th}>Product / Variant</th>
                 <th className={th}>SKU</th>
@@ -534,15 +534,15 @@ function MovementsTab() {
               {data?.items?.map(m => {
                 const mt = movStyle(m.type)
                 return (
-                  <tr key={m.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
+                  <tr key={m.id} style={{ borderBottom: '1px solid #FFF7F2' }}
                     className="hover:bg-white/[0.015] transition-colors">
                     <td className={td + " pl-5"}>
-                      <div className="text-xs text-gray-300">{new Date(m.createdAt).toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
+                      <div className="text-xs text-slate-700">{new Date(m.createdAt).toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
                       <div className="text-[10px] text-gray-600">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                     </td>
                     <td className={td}>
-                      {m.variant?.product && <div className="text-[10px] text-gray-500">{(m.variant.product as { name?: string }).name ?? '—'}</div>}
-                      <div className="text-sm text-white">{m.variant?.name ?? m.variantId.slice(0, 8)}</div>
+                      {m.variant?.product && <div className="text-[10px] text-slate-500">{(m.variant.product as { name?: string }).name ?? '—'}</div>}
+                      <div className="text-sm text-slate-900">{m.variant?.name ?? m.variantId.slice(0, 8)}</div>
                     </td>
                     <td className={td}><span className="font-mono text-xs text-gray-600">{m.variant?.sku ?? '—'}</span></td>
                     <td className={td}>
@@ -555,10 +555,10 @@ function MovementsTab() {
                         {m.quantity > 0 ? '+' : ''}{m.quantity}
                       </span>
                     </td>
-                    <td className={td}><span className="text-xs text-gray-500">{m.balanceBefore}</span></td>
-                    <td className={td}><span className="text-xs font-semibold text-white">{m.balanceAfter}</span></td>
+                    <td className={td}><span className="text-xs text-slate-500">{m.balanceBefore}</span></td>
+                    <td className={td}><span className="text-xs font-semibold text-slate-900">{m.balanceAfter}</span></td>
                     <td className={td}><span className="text-xs text-gray-600 font-mono">{m.reference || '—'}</span></td>
-                    <td className={td}><span className="text-xs text-gray-500 max-w-[120px] truncate block">{m.note || '—'}</span></td>
+                    <td className={td}><span className="text-xs text-slate-500 max-w-[120px] truncate block">{m.note || '—'}</span></td>
                   </tr>
                 )
               })}
@@ -569,14 +569,14 @@ function MovementsTab() {
 
       {data && (
         <div className="px-5 py-4 border-t border-gray-900 flex items-center justify-between text-sm">
-          <span className="text-gray-600">Total: <strong className="text-white">{data.total}</strong> movements</span>
+          <span className="text-gray-600">Total: <strong className="text-slate-900">{data.total}</strong> movements</span>
           <div className="flex gap-2">
             <button disabled={page === 1} onClick={() => setPage(p => p - 1)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 disabled:opacity-30"
-              style={{ border: '1px solid rgba(255,255,255,0.1)' }}>← Prev</button>
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 disabled:opacity-30"
+              style={{ border: '1px solid #FFE4DC' }}>← Prev</button>
             <button disabled={!data?.items?.length || data.items.length < 25} onClick={() => setPage(p => p + 1)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 disabled:opacity-30"
-              style={{ border: '1px solid rgba(255,255,255,0.1)' }}>Next →</button>
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 disabled:opacity-30"
+              style={{ border: '1px solid #FFE4DC' }}>Next →</button>
           </div>
         </div>
       )}
@@ -664,9 +664,9 @@ function BulkReceiveTab() {
           <TrendingUp className="h-5 w-5 text-green-400 mt-0.5" />
           <div>
             <p className="text-sm font-bold text-green-400">Bulk receive successful!</p>
-            <p className="text-xs text-gray-400 mt-1">{success.count} variants updated. Stock has been increased.</p>
+            <p className="text-xs text-slate-500 mt-1">{success.count} variants updated. Stock has been increased.</p>
           </div>
-          <button onClick={() => setSuccess(null)} className="ml-auto text-gray-600 hover:text-white"><X className="h-4 w-4" /></button>
+          <button onClick={() => setSuccess(null)} className="ml-auto text-gray-600 hover:text-slate-900"><X className="h-4 w-4" /></button>
         </div>
       )}
 
@@ -674,11 +674,11 @@ function BulkReceiveTab() {
         {/* Left: PO details */}
         <div className="rounded-2xl p-5 space-y-5" style={card}>
           <div>
-            <p className="text-sm font-black text-white mb-4">Purchase Order Details</p>
+            <p className="text-sm font-black text-slate-900 mb-4">Purchase Order Details</p>
             <div className="space-y-4">
               <div>
                 <Label>PO / Reference Number *</Label>
-                <input className="dark-input font-mono" value={reference}
+                <input className="input font-mono" value={reference}
                   placeholder="PO-2026-001" onChange={e => setReference(e.target.value)} />
               </div>
               <div>
@@ -693,7 +693,7 @@ function BulkReceiveTab() {
             <Label>Add Product Variant</Label>
             <div className="relative mt-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
-              <input className="dark-input w-full pl-10" placeholder="Search by name or SKU..."
+              <input className="input w-full pl-10" placeholder="Search by name or SKU..."
                 value={search} onChange={e => setSearch(e.target.value)} />
             </div>
             {search && filteredVariants.length > 0 && (
@@ -701,7 +701,7 @@ function BulkReceiveTab() {
                 {filteredVariants.slice(0, 10).map(v => (
                   <button key={v.id} onClick={() => addLine(v)}
                     className="w-full text-left px-4 py-3 hover:bg-white/[0.03] transition-colors border-b border-gray-900 last:border-0">
-                    <div className="text-sm text-white">{v.label}</div>
+                    <div className="text-sm text-slate-900">{v.label}</div>
                     <div className="text-xs text-gray-600 font-mono mt-0.5">{v.sku} · Stock: {v.stock}</div>
                   </button>
                 ))}
@@ -716,7 +716,7 @@ function BulkReceiveTab() {
         {/* Right: Lines */}
         <div className="rounded-2xl p-5" style={card}>
           <div className="flex items-center justify-between mb-4">
-            <p className="text-sm font-black text-white">Receive Lines</p>
+            <p className="text-sm font-black text-slate-900">Receive Lines</p>
             <span className="text-xs text-gray-600">{lines.length} item{lines.length !== 1 ? 's' : ''}</span>
           </div>
 
@@ -730,11 +730,11 @@ function BulkReceiveTab() {
           <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
             {lines.map(l => (
               <div key={l.id} className="rounded-xl p-4"
-                style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                style={{ background: '#FFF7F2', border: '1px solid #FFE4DC' }}>
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div>
-                    <p className="text-sm font-semibold text-white">{l.variantLabel}</p>
-                    <p className="text-[10px] text-gray-500 mt-0.5">Current: {l.currentStock} → After: {l.currentStock + l.quantity}</p>
+                    <p className="text-sm font-semibold text-slate-900">{l.variantLabel}</p>
+                    <p className="text-[10px] text-slate-500 mt-0.5">Current: {l.currentStock} → After: {l.currentStock + l.quantity}</p>
                   </div>
                   <button onClick={() => removeLine(l.id)} className="text-gray-600 hover:text-red-400 transition-colors">
                     <X className="h-4 w-4" />
@@ -745,22 +745,22 @@ function BulkReceiveTab() {
                     <p className="text-[10px] font-bold uppercase tracking-widest text-gray-600 mb-1">Qty to Receive</p>
                     <div className="flex items-center gap-2">
                       <button onClick={() => updateLine(l.id, 'quantity', Math.max(1, l.quantity - 1))}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white"
-                        style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900"
+                        style={{ border: '1px solid #FFE4DC' }}>
                         <Minus className="h-3 w-3" />
                       </button>
-                      <input className="dark-input text-center w-16 font-bold text-sm" type="number" min={1}
+                      <input className="input text-center w-16 font-bold text-sm" type="number" min={1}
                         value={l.quantity} onChange={e => updateLine(l.id, 'quantity', Math.max(1, parseInt(e.target.value) || 1))} />
                       <button onClick={() => updateLine(l.id, 'quantity', l.quantity + 1)}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-white"
-                        style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900"
+                        style={{ border: '1px solid #FFE4DC' }}>
                         <Plus className="h-3 w-3" />
                       </button>
                     </div>
                   </div>
                   <div className="flex-1">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-gray-600 mb-1">Line Note</p>
-                    <input className="dark-input text-xs" value={l.note} placeholder="Optional..."
+                    <input className="input text-xs" value={l.note} placeholder="Optional..."
                       onChange={e => updateLine(l.id, 'note', e.target.value)} />
                   </div>
                 </div>
@@ -770,7 +770,7 @@ function BulkReceiveTab() {
 
           {lines.length > 0 && (
             <div className="mt-5 pt-4 border-t border-gray-900">
-              <div className="flex justify-between text-xs text-gray-500 mb-4">
+              <div className="flex justify-between text-xs text-slate-500 mb-4">
                 <span>Total lines: {lines.length}</span>
                 <span>Total units: <strong className="text-green-400">+{lines.reduce((a, l) => a + l.quantity, 0)}</strong></span>
               </div>
@@ -819,7 +819,7 @@ function AdjustTab() {
           <Label>Select Variant to Adjust</Label>
           <div className="relative mt-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
-            <input className="dark-input w-full" style={{ paddingLeft: 40 }} placeholder="Search product / SKU..."
+            <input className="input w-full" style={{ paddingLeft: 40 }} placeholder="Search product / SKU..."
               value={search} onChange={e => setSearch(e.target.value)} />
           </div>
         </div>
@@ -832,12 +832,12 @@ function AdjustTab() {
               <button key={v.id} onClick={() => setSelected({ product: p, variant: v })}
                 className="w-full text-left px-4 py-3 rounded-xl transition-all"
                 style={{
-                  border: selected?.variant.id === v.id ? `1.5px solid ${GOLD}` : '1px solid rgba(255,255,255,0.07)',
-                  background: selected?.variant.id === v.id ? 'rgba(233,30,140,0.05)' : 'rgba(255,255,255,0.02)',
+                  border: selected?.variant.id === v.id ? `1.5px solid ${GOLD}` : '1px solid #FFE4DC',
+                  background: selected?.variant.id === v.id ? 'rgba(233,30,140,0.05)' : '#FFFFFF',
                 }}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-white text-sm font-medium">{p.name} — {v.name}</div>
+                    <div className="text-slate-900 text-sm font-medium">{p.name} — {v.name}</div>
                     <div className="text-xs text-gray-600 font-mono mt-0.5">{v.sku}</div>
                   </div>
                   <div className="text-right">
@@ -887,13 +887,13 @@ function AdjustModal({ productName, variantName, variantId, currentStock, defaul
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4"
       style={{ background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(4px)' }}>
-      <div className="w-full max-w-md" style={{ background: '#111', border: '1px solid rgba(233,30,140,0.18)', borderRadius: 20, overflow: 'hidden' }}>
-        <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+      <div className="w-full max-w-md" style={{ background: '#FFFFFF', border: '1px solid rgba(233,30,140,0.18)', borderRadius: 20, overflow: 'hidden' }}>
+        <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid #FFE4DC' }}>
           <div>
-            <h3 className="font-black text-white">Adjust Stock</h3>
+            <h3 className="font-black text-slate-900">Adjust Stock</h3>
             <p className="text-xs text-gray-600 mt-0.5">{productName} — {variantName}</p>
           </div>
-          <button onClick={onClose} className="text-gray-600 hover:text-white"><X className="h-5 w-5" /></button>
+          <button onClick={onClose} className="text-gray-600 hover:text-slate-900"><X className="h-5 w-5" /></button>
         </div>
         <div className="px-6 py-5">
           <AdjustStockForm
@@ -945,11 +945,11 @@ function AdjustStockForm({ productName, variantName, variantId, currentStock, de
   return (
     <div className="space-y-4">
       <div className="flex items-start gap-3 px-3 py-3 rounded-xl"
-        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+        style={{ background: '#FFF7F2', border: '1px solid #FFE4DC' }}>
         <Package className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: GOLD }} />
         <div>
-          <p className="text-sm font-semibold text-white">{productName}</p>
-          <p className="text-xs text-gray-500">{variantName}</p>
+          <p className="text-sm font-semibold text-slate-900">{productName}</p>
+          <p className="text-xs text-slate-500">{variantName}</p>
           <p className="text-xs mt-1" style={{ color: currentStock <= 5 ? '#f87171' : '#4ade80' }}>
             Current stock: <strong>{currentStock}</strong>
           </p>
@@ -964,7 +964,7 @@ function AdjustStockForm({ productName, variantName, variantId, currentStock, de
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all"
               style={type === mt.value
                 ? { background: `${mt.color}20`, color: mt.color, border: `1.5px solid ${mt.color}40` }
-                : { color: '#6b7280', border: '1px solid rgba(255,255,255,0.08)' }}>
+                : { color: '#6b7280', border: '1px solid #FFE4DC' }}>
               {mt.icon} {mt.label}
             </button>
           ))}
@@ -975,21 +975,21 @@ function AdjustStockForm({ productName, variantName, variantId, currentStock, de
         <Label>Quantity *</Label>
         <div className="flex items-center gap-2 mt-1">
           <button onClick={() => setQuantity(q => String(Math.max(1, parseInt(q) || 1) - 1))}
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-white"
-            style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900"
+            style={{ border: '1px solid #FFE4DC' }}>
             <Minus className="h-4 w-4" />
           </button>
-          <input className="dark-input flex-1 text-center font-bold text-lg" type="number" min={1}
+          <input className="input flex-1 text-center font-bold text-lg" type="number" min={1}
             value={quantity} onChange={e => setQuantity(e.target.value)} placeholder="0" />
           <button onClick={() => setQuantity(q => String((parseInt(q) || 0) + 1))}
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-white"
-            style={{ border: '1px solid rgba(255,255,255,0.1)' }}>
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900"
+            style={{ border: '1px solid #FFE4DC' }}>
             <Plus className="h-4 w-4" />
           </button>
         </div>
         {qty > 0 && (
-          <div className="mt-2 text-xs px-3 py-1.5 rounded-lg" style={{ background: 'rgba(255,255,255,0.03)' }}>
-            <span className="text-gray-500">After adjustment: </span>
+          <div className="mt-2 text-xs px-3 py-1.5 rounded-lg" style={{ background: '#FFF7F2' }}>
+            <span className="text-slate-500">After adjustment: </span>
             <strong style={{ color: projected < 0 ? '#f87171' : projected <= 5 ? '#fbbf24' : '#4ade80' }}>
               {projected}
             </strong>
@@ -1000,7 +1000,7 @@ function AdjustStockForm({ productName, variantName, variantId, currentStock, de
 
       <div>
         <Label>Reference / PO Number</Label>
-        <input className="dark-input mt-1 font-mono" placeholder="PO-2026-001" value={reference} onChange={e => setReference(e.target.value)} />
+        <input className="input mt-1 font-mono" placeholder="PO-2026-001" value={reference} onChange={e => setReference(e.target.value)} />
       </div>
 
       <div>

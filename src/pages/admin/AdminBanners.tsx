@@ -4,7 +4,7 @@ import { Plus, Edit2, Trash2, Image as ImageIcon, Check, X, Sparkles, ExternalLi
 import { bannerApi, Banner } from '../../api/banner'
 
 const OLIVE = '#2F4C2C'
-const GOLD = '#C5963B'
+const GOLD = '#FFB800'
 
 const URL_PRESETS = [
   { label: 'Semua Produk (/shop)', url: '/shop' },
@@ -89,9 +89,9 @@ export default function AdminBanners() {
         <div>
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-amber-400" />
-            <h1 className="text-2xl font-black text-white">Banner Promosi & Slider (Hero Banners)</h1>
+            <h1 className="text-2xl font-black text-slate-900">Banner Promosi & Slider (Hero Banners)</h1>
           </div>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Urus banner carousel skrin penuh pada halaman utama (Landing Page).
           </p>
         </div>
@@ -111,7 +111,7 @@ export default function AdminBanners() {
             <h2 className="text-lg font-black text-gray-900">
               {currentBanner.id ? 'Kemaskini Banner' : 'Cipta Banner Baru'}
             </h2>
-            <span className="text-xs text-gray-500 font-semibold">Resolusi Dicadangkan: 1920 x 800px (16:9 / 21:9 Widescreen)</span>
+            <span className="text-xs text-slate-500 font-semibold">Resolusi Dicadangkan: 1920 x 800px (16:9 / 21:9 Widescreen)</span>
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -123,15 +123,15 @@ export default function AdminBanners() {
                 {imagePreview ? (
                   <>
                     <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity">
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-slate-900 text-xs font-bold transition-opacity">
                       Klik untuk tukar gambar
                     </div>
                   </>
                 ) : (
-                  <div className="text-center text-gray-500 p-4">
+                  <div className="text-center text-slate-500 p-4">
                     <ImageIcon className="h-10 w-10 mx-auto mb-2 text-emerald-700 opacity-60" />
                     <span className="text-xs font-bold block text-gray-800">Muat Naik Imej Banner</span>
-                    <span className="text-[10px] text-gray-500 block mt-0.5">JPG, PNG atau WebP (Maks 5MB)</span>
+                    <span className="text-[10px] text-slate-500 block mt-0.5">JPG, PNG atau WebP (Maks 5MB)</span>
                   </div>
                 )}
                 <input type="file" accept="image/*" onChange={handleImageChange} className="absolute inset-0 opacity-0 cursor-pointer" />
@@ -139,7 +139,7 @@ export default function AdminBanners() {
 
               {/* Direct image url input */}
               <div>
-                <label className="block text-[11px] font-semibold text-gray-500 mb-1">Atau Masukkan URL Imej:</label>
+                <label className="block text-[11px] font-semibold text-slate-500 mb-1">Atau Masukkan URL Imej:</label>
                 <input
                   type="text"
                   value={currentBanner.imageUrl || ''}
@@ -180,10 +180,10 @@ export default function AdminBanners() {
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1 flex items-center justify-between">
                   <span>Pautan Sasaran (Link URL)</span>
-                  <span className="text-[10px] text-gray-400 font-normal">Contoh: /shop, /products/..., https://...</span>
+                  <span className="text-[10px] text-slate-500 font-normal">Contoh: /shop, /products/..., https://...</span>
                 </label>
                 <div className="relative">
-                  <Link2 className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Link2 className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                   <input
                     type="text"
                     value={currentBanner.linkUrl || ''}
@@ -195,7 +195,7 @@ export default function AdminBanners() {
 
                 {/* Quick Presets */}
                 <div className="flex flex-wrap gap-1.5 mt-2">
-                  <span className="text-[10px] text-gray-400 font-bold self-center">Pilihan Pantas:</span>
+                  <span className="text-[10px] text-slate-500 font-bold self-center">Pilihan Pantas:</span>
                   {URL_PRESETS.map((preset, pIdx) => (
                     <button
                       key={pIdx}
@@ -249,7 +249,7 @@ export default function AdminBanners() {
               type="button"
               onClick={() => saveBanner.mutate()}
               disabled={saveBanner.isPending || (!imageFile && !currentBanner.imageUrl)}
-              className="px-6 py-2.5 text-xs font-bold text-white rounded-xl shadow-md disabled:opacity-50 transition-all hover:scale-105"
+              className="px-6 py-2.5 text-xs font-bold text-slate-900 rounded-xl shadow-md disabled:opacity-50 transition-all hover:scale-105"
               style={{ background: `linear-gradient(135deg, ${OLIVE}, #4E7749)` }}
             >
               {saveBanner.isPending ? 'Menyimpan...' : 'Simpan & Paparkan Banner'}
@@ -263,21 +263,21 @@ export default function AdminBanners() {
       {!isEditing && (
         <div className="bg-white/5 border border-white/10 rounded-3xl shadow-xl overflow-hidden backdrop-blur-md">
           <table className="w-full text-left">
-            <thead style={{ background: 'rgba(255,255,255,0.05)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+            <thead style={{ background: '#FFE4DC', borderBottom: '1px solid #FFE4DC' }}>
               <tr>
-                <th className="px-6 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider w-16">Susunan</th>
-                <th className="px-6 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Visual Banner</th>
-                <th className="px-6 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Tajuk & Pautan</th>
-                <th className="px-6 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-3.5 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Tindakan</th>
+                <th className="px-6 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider w-16">Susunan</th>
+                <th className="px-6 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Visual Banner</th>
+                <th className="px-6 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Tajuk & Pautan</th>
+                <th className="px-6 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                <th className="px-6 py-3.5 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">Tindakan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5 text-xs">
               {isLoading ? (
-                <tr><td colSpan={5} className="px-6 py-12 text-center text-gray-400">Sedang memuatkan senarai banner...</td></tr>
+                <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-500">Sedang memuatkan senarai banner...</td></tr>
               ) : banners.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-gray-400">
+                  <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
                     <ImageIcon className="h-10 w-10 mx-auto mb-2 opacity-30 text-amber-400" />
                     Belum ada banner promosi. Klik <strong>Tambah Banner Baru</strong> di atas.
                   </td>
@@ -292,19 +292,19 @@ export default function AdminBanners() {
                       {banner.imageUrl ? (
                         <img src={banner.imageUrl} className="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="Banner" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-500"><ImageIcon className="h-6 w-6" /></div>
+                        <div className="w-full h-full flex items-center justify-center text-slate-500"><ImageIcon className="h-6 w-6" /></div>
                       )}
                     </div>
                   </td>
                   <td className="px-6 py-4 space-y-1">
-                    <p className="font-bold text-white text-sm">{banner.title || 'Banner Promosi Ascend Group'}</p>
-                    {banner.subtitle && <p className="text-[11px] text-gray-400 line-clamp-1">{banner.subtitle}</p>}
+                    <p className="font-bold text-slate-900 text-sm">{banner.title || 'Banner Promosi Ascend Group'}</p>
+                    {banner.subtitle && <p className="text-[11px] text-slate-500 line-clamp-1">{banner.subtitle}</p>}
                     {banner.linkUrl ? (
                       <p className="text-[11px] text-amber-300 font-semibold flex items-center gap-1">
                         <ExternalLink className="h-3 w-3" /> {banner.linkUrl}
                       </p>
                     ) : (
-                      <span className="text-[10px] text-gray-500 italic">Tiada pautan pautan</span>
+                      <span className="text-[10px] text-slate-500 italic">Tiada pautan pautan</span>
                     )}
                   </td>
                   <td className="px-6 py-4">
@@ -313,7 +313,7 @@ export default function AdminBanners() {
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all ${
                         banner.isActive
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-gray-500/20 text-gray-400 border border-gray-500/30'
+                          : 'bg-gray-500/20 text-slate-500 border border-gray-500/30'
                       }`}
                     >
                       {banner.isActive ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
@@ -324,14 +324,14 @@ export default function AdminBanners() {
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => openEditor(banner)}
-                        className="p-2 text-gray-400 hover:text-amber-300 hover:bg-white/5 rounded-lg transition-colors"
+                        className="p-2 text-slate-500 hover:text-amber-300 hover:bg-white/5 rounded-lg transition-colors"
                         title="Sunting Banner"
                       >
                         <Edit2 className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => { if(confirm('Adakah anda pasti untuk memadam banner ini?')) deleteBanner.mutate(banner.id) }}
-                        className="p-2 text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                        className="p-2 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
                         title="Padam Banner"
                       >
                         <Trash2 className="h-4 w-4" />

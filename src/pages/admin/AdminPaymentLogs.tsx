@@ -4,7 +4,7 @@ import { paymentsApi } from '../../api/payments'
 import type { PaymentLog, PaymentLogDetail, PaymentLogStatus } from '../../types'
 import { Activity, X, ChevronLeft, ChevronRight, AlertCircle, CheckCircle2, Clock, MinusCircle } from 'lucide-react'
 
-const ROSE = '#3A5D36'; const PINK = '#C5963B'; const GOLD = '#C5963B'
+const ROSE = '#FF5A36'; const PINK = '#FFB800'; const GOLD = '#FFB800'
 
 
 const statusMeta: Record<PaymentLogStatus, { label: string; color: string; bg: string; border: string; icon: React.ReactNode }> = {
@@ -47,16 +47,16 @@ function DetailModal({ logId, onClose }: { logId: string; onClose: () => void })
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4"
       style={{ background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(4px)' }}>
       <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl overflow-hidden"
-        style={{ background: '#111', border: '1px solid rgba(233,30,140,0.18)' }}>
+        style={{ background: '#FFFFFF', border: '1px solid rgba(233,30,140,0.18)' }}>
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          style={{ borderBottom: '1px solid #FFE4DC' }}>
           <div className="flex items-center gap-3">
             <Activity className="h-5 w-5" style={{ color: GOLD }} />
-            <span className="font-bold text-white">Webhook Event Detail</span>
+            <span className="font-bold text-slate-900">Webhook Event Detail</span>
           </div>
-          <button onClick={onClose} className="text-gray-600 hover:text-white transition-colors">
+          <button onClick={onClose} className="text-gray-600 hover:text-slate-900 transition-colors">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -81,9 +81,9 @@ function DetailModal({ logId, onClose }: { logId: string; onClose: () => void })
                 { label: 'IP Address',  value: data.ipAddress || '—' },
                 { label: 'Received',    value: new Date(data.createdAt).toLocaleString('en-MY') },
               ].map(({ label, value }) => (
-                <div key={label} className="rounded-lg p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <div key={label} className="rounded-lg p-3" style={{ background: '#FFF7F2', border: '1px solid #FFE4DC' }}>
                   <p className="text-[11px] text-gray-600 mb-1">{label}</p>
-                  <p className="text-sm text-white">{value}</p>
+                  <p className="text-sm text-slate-900">{value}</p>
                 </div>
               ))}
             </div>
@@ -99,7 +99,7 @@ function DetailModal({ logId, onClose }: { logId: string; onClose: () => void })
             <div>
               <p className="text-xs font-bold text-gray-600 mb-2 uppercase tracking-wider">Raw Payload</p>
               <pre className="text-xs leading-relaxed overflow-x-auto rounded-lg p-4"
-                style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.05)', color: '#a3e635', maxHeight: 360 }}>
+                style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid #FFE4DC', color: '#a3e635', maxHeight: 360 }}>
                 {prettyPayload || '(empty)'}
               </pre>
             </div>
@@ -130,17 +130,17 @@ const EVENT_TYPES: Array<{ value: string; label: string }> = [
 ]
 
 const card: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.02)',
-  border: '1px solid rgba(255,255,255,0.06)',
+  background: '#FFFFFF',
+  border: '1px solid #FFE4DC',
   borderRadius: 16,
   padding: 24,
 }
 
 const th = 'text-left text-xs font-bold text-gray-600 uppercase tracking-wider px-4 py-3'
-const td = 'px-4 py-3 text-sm text-gray-300'
+const td = 'px-4 py-3 text-sm text-slate-700'
 
-const sel = 'text-sm rounded-xl px-3 py-2 text-white outline-none appearance-none cursor-pointer'
-const selStyle: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)' }
+const sel = 'text-sm rounded-xl px-3 py-2 text-slate-900 outline-none appearance-none cursor-pointer'
+const selStyle: React.CSSProperties = { background: '#FFF7F2', border: '1px solid #FFE4DC' }
 
 export default function AdminPaymentLogs() {
   const [gateway, setGateway] = useState('')
@@ -168,8 +168,8 @@ export default function AdminPaymentLogs() {
           <Activity className="h-5 w-5 text-black" />
         </div>
         <div>
-          <h1 className="text-xl font-black text-white">Payment Gateway Logs</h1>
-          <p className="text-sm text-gray-500">All inbound Stripe webhook events</p>
+          <h1 className="text-xl font-black text-slate-900">Payment Gateway Logs</h1>
+          <p className="text-sm text-slate-500">All inbound Stripe webhook events</p>
         </div>
       </div>
 
@@ -208,7 +208,7 @@ export default function AdminPaymentLogs() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                <tr style={{ borderBottom: '1px solid #FFE4DC' }}>
                   <th className={th}>Time</th>
                   <th className={th}>Gateway</th>
                   <th className={th}>Event Type</th>
@@ -229,23 +229,23 @@ export default function AdminPaymentLogs() {
                 {logs.map(log => (
                   <tr key={log.id}
                     className="cursor-pointer transition-colors"
-                    style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}
+                    style={{ borderBottom: '1px solid #FFF7F2' }}
                     onMouseEnter={e => (e.currentTarget.style.background = 'rgba(233,30,140,0.03)')}
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                     onClick={() => setSelected(log.id)}>
-                    <td className={td + ' text-gray-500 font-mono text-xs whitespace-nowrap'}>
+                    <td className={td + ' text-slate-500 font-mono text-xs whitespace-nowrap'}>
                       {new Date(log.createdAt).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' })}
                     </td>
                     <td className={td}>
                       <span className="uppercase font-bold text-xs" style={{ color: GOLD }}>{log.gateway}</span>
                     </td>
-                    <td className={td + ' font-mono text-xs text-gray-400'}>{log.eventType}</td>
+                    <td className={td + ' font-mono text-xs text-slate-500'}>{log.eventType}</td>
                     <td className={td}>
                       {log.orderNo
-                        ? <span className="font-mono font-bold text-white">{log.orderNo}</span>
+                        ? <span className="font-mono font-bold text-slate-900">{log.orderNo}</span>
                         : <span className="text-gray-700">—</span>}
                     </td>
-                    <td className={td + ' font-semibold text-white'}>{amountDisplay(log.amountCents, log.currency)}</td>
+                    <td className={td + ' font-semibold text-slate-900'}>{amountDisplay(log.amountCents, log.currency)}</td>
                     <td className={td}><StatusBadge status={log.status} /></td>
                     <td className={td + ' font-mono text-xs text-gray-600'}>{log.ipAddress || '—'}</td>
                   </tr>
@@ -258,19 +258,19 @@ export default function AdminPaymentLogs() {
         {/* Pagination */}
         {data && (
           <div className="flex items-center justify-between mt-5 pt-5 text-sm"
-            style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+            style={{ borderTop: '1px solid #FFE4DC' }}>
             <span className="text-gray-600">
-              Page <strong className="text-white">{page}</strong> · {total} total
+              Page <strong className="text-slate-900">{page}</strong> · {total} total
             </span>
             <div className="flex gap-2">
               <button disabled={page === 1} onClick={() => setPage(p => p - 1)}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-30 transition-colors"
-                style={{ border: '1px solid rgba(255,255,255,0.1)', color: '#9ca3af' }}>
+                style={{ border: '1px solid #FFE4DC', color: '#9ca3af' }}>
                 <ChevronLeft className="h-3.5 w-3.5" /> Prev
               </button>
               <button disabled={logs.length < (data.pageSize ?? 20)} onClick={() => setPage(p => p + 1)}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-30 transition-colors"
-                style={{ border: '1px solid rgba(255,255,255,0.1)', color: '#9ca3af' }}>
+                style={{ border: '1px solid #FFE4DC', color: '#9ca3af' }}>
                 Next <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
