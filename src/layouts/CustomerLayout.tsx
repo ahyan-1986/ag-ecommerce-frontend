@@ -14,7 +14,7 @@ import {
   Banknote,
   Dices,
   BookOpen,
-  Award,
+  FileText,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useLanguage } from '../contexts/LanguageContext'
@@ -45,8 +45,8 @@ export function CustomerLayout({ children }: { children: ReactNode }) {
 
   const loyaltyChildren = [
     { to: '/loyalty', label: isZh ? '积分奖励总览' : 'Loyalty Overview', icon: Gift },
-    { to: '/membership', label: isZh ? 'AG 奖励计划（仅会员）' : 'AG Plan (Members Only)', icon: Award },
     { to: '/referral', label: isZh ? '我的组织网络树' : 'My Network Tree', icon: Users },
+    { to: '/wallet?tab=statements', label: isZh ? '奖金报表与明细' : 'Bonus Statements', icon: FileText },
     { to: '/wallet', label: isZh ? '积分明细记录' : 'Recent Loyalty Points Activities', icon: Activity },
     { to: '/withdrawals', label: isZh ? '兑换奖励提现' : 'Redeem Rewards', icon: Banknote },
   ]
@@ -124,22 +124,28 @@ export function CustomerLayout({ children }: { children: ReactNode }) {
 
                 {loyaltyOpen && (
                   <div className="mt-1.5 ml-3 pl-3 border-l-2 border-orange-100 space-y-1">
-                    {loyaltyChildren.map((child) => (
-                      <NavLink
-                        key={child.to}
-                        to={child.to}
-                        className={({ isActive }) =>
-                          `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
-                            isActive
-                              ? 'bg-gradient-to-r from-[#00C896] to-[#06B6D4] text-white shadow-mint-sm'
-                              : 'text-slate-600 hover:bg-emerald-50 hover:text-[#00A37B]'
-                          }`
-                        }
-                      >
-                        <child.icon className="w-3.5 h-3.5 shrink-0" />
-                        <span className="leading-snug">{child.label}</span>
-                      </NavLink>
-                    ))}
+                    {loyaltyChildren.map((child) => {
+                      const currentFull = location.pathname + location.search
+                      const active = child.to.includes('?')
+                        ? currentFull === child.to
+                        : location.pathname === child.to && !location.search.includes('tab=statements')
+                      return (
+                        <NavLink
+                          key={child.to}
+                          to={child.to}
+                          className={() =>
+                            `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                              active
+                                ? 'bg-gradient-to-r from-[#00C896] to-[#06B6D4] text-white shadow-mint-sm'
+                                : 'text-slate-600 hover:bg-emerald-50 hover:text-[#00A37B]'
+                            }`
+                          }
+                        >
+                          <child.icon className="w-3.5 h-3.5 shrink-0" />
+                          <span className="leading-snug">{child.label}</span>
+                        </NavLink>
+                      )
+                    })}
                   </div>
                 )}
               </div>

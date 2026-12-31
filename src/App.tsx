@@ -4,7 +4,6 @@ import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { LanguageProvider } from './contexts/LanguageContext'
 import type { UserRole } from './types'
 import LandingPage from './pages/LandingPage'
-import MembershipPage from './pages/MembershipPage'
 import MerchantsPage from './pages/MerchantsPage'
 
 // Auth pages
@@ -148,7 +147,6 @@ export default function App() {
           <Route path="/rewards-hub" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><RewardsHubPage /></CustomerLayout></RequireRole>} />
           <Route path="/marketing-hub" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><MarketingHubPage /></CustomerLayout></RequireRole>} />
           <Route path="/loyalty" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><LoyaltyOverviewPage /></CustomerLayout></RequireRole>} />
-          <Route path="/membership" element={<RequireRole roles={MEMBER_ROLES}><MembershipPage /></RequireRole>} />
           <Route path="/withdrawals" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><WithdrawalsPage /></CustomerLayout></RequireRole>} />
           <Route path="/checkout" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><CheckoutPage /></CustomerLayout></RequireRole>} />
           <Route path="/orders" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><OrdersPage /></CustomerLayout></RequireRole>} />

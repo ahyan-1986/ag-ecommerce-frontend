@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Activity, FileText, Gift, ArrowRight, Eye } from 'lucide-react'
 import { walletApi } from '../../api/wallet'
 import { affiliateApi } from '../../api/affiliate'
@@ -8,9 +8,22 @@ import { TierBadge } from '../../components/tier/TierBadge'
 import { BonusStatementDetailModal } from '../../components/bonus/BonusStatementDetailModal'
 
 export default function WalletPage() {
-  const [tab, setTab] = useState<'activities' | 'statements'>('activities')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialTab = searchParams.get('tab') === 'statements' ? 'statements' : 'activities'
+  const [tab, setTab] = useState<'activities' | 'statements'>(initialTab)
   const [page, setPage] = useState(1)
   const [selectedStmtId, setSelectedStmtId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const q = searchParams.get('tab')
+    if (q === 'statements') setTab('statements')
+    else if (q === 'activities') setTab('activities')
+  }, [searchParams])
+
+  const switchTab = (next: 'activities' | 'statements') => {
+    setTab(next)
+    setSearchParams(next === 'statements' ? { tab: 'statements' } : {})
+  }
 
   const { data: wallet } = useQuery({
     queryKey: ['my-wallet'],
@@ -52,7 +65,7 @@ export default function WalletPage() {
         </div>
         <div className="flex gap-2 bg-white p-1.5 rounded-2xl border border-orange-100">
           <button
-            onClick={() => setTab('activities')}
+            onClick={() => switchTab('activities')}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition ${
               tab === 'activities' ? 'bg-[#FF5A36] text-white' : 'text-slate-600 hover:bg-orange-50'
             }`}
@@ -60,7 +73,7 @@ export default function WalletPage() {
             <Activity className="w-3.5 h-3.5" /> Points Activities
           </button>
           <button
-            onClick={() => setTab('statements')}
+            onClick={() => switchTab('statements')}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition ${
               tab === 'statements' ? 'bg-[#FF5A36] text-white' : 'text-slate-600 hover:bg-orange-50'
             }`}
