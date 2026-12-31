@@ -92,7 +92,7 @@ export default function RegisterPage() {
             </span>
             <h1 className="text-2xl font-extrabold text-slate-900">Create Your Account</h1>
             <p className="text-xs text-slate-500">
-              Join Ascend Group to earn 5%–10% Introducer &amp; Repurchase Incentives and unlock Brand Partner &amp; Ambassador rewards!
+              Create your free account to claim your instant RM10 Welcome Voucher, daily check-in perks, and exclusive member rewards!
             </p>
           </div>
 

@@ -104,7 +104,6 @@ export default function App() {
         <Routes>
           {/* Public & Landing */}
           <Route path="/" element={<RootRedirect />} />
-          <Route path="/membership" element={<MembershipPage />} />
           <Route path="/merchants" element={<MerchantsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -149,6 +148,7 @@ export default function App() {
           <Route path="/rewards-hub" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><RewardsHubPage /></CustomerLayout></RequireRole>} />
           <Route path="/marketing-hub" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><MarketingHubPage /></CustomerLayout></RequireRole>} />
           <Route path="/loyalty" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><LoyaltyOverviewPage /></CustomerLayout></RequireRole>} />
+          <Route path="/membership" element={<RequireRole roles={MEMBER_ROLES}><MembershipPage /></RequireRole>} />
           <Route path="/withdrawals" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><WithdrawalsPage /></CustomerLayout></RequireRole>} />
           <Route path="/checkout" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><CheckoutPage /></CustomerLayout></RequireRole>} />
           <Route path="/orders" element={<RequireRole roles={MEMBER_ROLES}><CustomerLayout><OrdersPage /></CustomerLayout></RequireRole>} />

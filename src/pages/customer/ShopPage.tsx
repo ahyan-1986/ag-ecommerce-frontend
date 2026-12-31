@@ -4,15 +4,20 @@ import { useQuery } from '@tanstack/react-query'
 import { Search, Sparkles, ShoppingBag, Heart, ArrowRight } from 'lucide-react'
 import { productsApi } from '../../api/products'
 import { useLanguage } from '../../contexts/LanguageContext'
+import { useAuth } from '../../contexts/AuthContext'
 
-const CATEGORIES = [
+const PUBLIC_CATEGORIES = [
   { key: 'ALL', en: 'All Products', zh: '全部商品' },
-  { key: 'Member Packages', en: 'Member Packages (M)', zh: '会员套装 (M)' },
-  { key: 'Brand Partner', en: 'Brand Partner (BP)', zh: '品牌合伙人 (BP)' },
-  { key: 'Brand Ambassador', en: 'Brand Ambassador (BA)', zh: '品牌大使 (BA)' },
   { key: 'Wellness & Supplements', en: 'Wellness & Supplements', zh: '营养保健' },
   { key: 'Beauty', en: 'Beauty', zh: '美肌护肤' },
   { key: 'Food & Beverage', en: 'Food & Beverage', zh: '健康饮品' },
+  { key: 'Member Packages', en: 'Value Sets', zh: '超值套装' },
+]
+
+const MEMBER_CATEGORIES = [
+  ...PUBLIC_CATEGORIES,
+  { key: 'Brand Partner', en: 'Brand Partner (BP)', zh: '品牌合伙人 (BP)' },
+  { key: 'Brand Ambassador', en: 'Brand Ambassador (BA)', zh: '品牌大使 (BA)' },
 ]
 
 const CARD_THEMES = [
@@ -24,9 +29,12 @@ const CARD_THEMES = [
 
 export default function ShopPage() {
   const { isZh } = useLanguage()
+  const { user } = useAuth()
   const [search, setSearch] = useState('')
   const [selectedCat, setSelectedCat] = useState('ALL')
   const [liked, setLiked] = useState<Record<string, boolean>>({})
+
+  const categories = user ? MEMBER_CATEGORIES : PUBLIC_CATEGORIES
 
   const { data, isLoading } = useQuery({
     queryKey: ['shop-products', search],
@@ -34,6 +42,10 @@ export default function ShopPage() {
   })
 
   const products = (data?.items ?? []).filter((p) => {
+    // Hide BP/BA qualification packages from public unauthenticated visitors
+    if (!user && ['Brand Partner', 'Brand Ambassador'].includes(p.category || '')) {
+      return false
+    }
     if (selectedCat === 'ALL') return true
     return (p.category || '').toLowerCase() === selectedCat.toLowerCase()
   })
@@ -53,20 +65,22 @@ export default function ShopPage() {
             </span>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
               {isZh
-                ? '官方 AG 活力营养套装 · 单笔 PV 晋升奖励'
-                : 'Official AG Wellness Packages & Single-Order PV Rewards'}
+                ? 'Ascend 活力营养与美肌商城'
+                : 'Ascend Vibrant Wellness & Beauty Shop'}
             </h1>
             <p className="text-sm sm:text-base text-white/90 font-medium">
               {isZh
-                ? '选购 1/3/6 瓶会员装，或单笔 15+1 瓶 (2,820 PV) 晋升品牌合伙人 (BP)、54+6 瓶 (10,152 PV) 晋升品牌大使 (BA)，尊享 5%–10% 推荐与复购回馈！'
-                : 'Choose Member packs (1/3/6 bottles) or qualify in a single order for Brand Partner (2,820 PV) or Brand Ambassador (10,152 PV) to unlock 5%–10% rebates & team bonuses!'}
+                ? '精选 Seabuck Elixir、Reviv C、Tribiotics、Fitobiotics、Lumibiotics 与纯净护肤系列——注册即领 RM10 迎新礼券！'
+                : 'Explore Seabuck Elixir, Reviv C, Tribiotics, Fitobiotics, Lumibiotics & clean botanical skincare — register free for your RM10 Welcome Voucher!'}
             </p>
           </div>
           <Link
-            to="/membership"
+            to={user ? '/rewards-hub' : '/register'}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#FF5A36] font-extrabold text-sm shadow-lg hover:scale-105 transition self-start lg:self-center shrink-0"
           >
-            {isZh ? '查看会员层级奖励' : 'View Tier Rewards'}
+            {user
+              ? isZh ? '每日签到与福利' : 'Daily Rewards'
+              : isZh ? '免费领 RM10 礼券' : 'Claim RM10 Voucher'}
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -89,7 +103,7 @@ export default function ShopPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const active = selectedCat === cat.key
             return (
               <button
@@ -161,9 +175,11 @@ export default function ShopPage() {
                     )}
                   </Link>
 
-                  <span className="absolute top-6 left-6 px-3 py-1 rounded-full bg-white/95 text-[11px] font-extrabold text-[#00A37B] shadow-sm">
-                    {pv.toLocaleString()} PV
-                  </span>
+                  {user && (
+                    <span className="absolute top-6 left-6 px-3 py-1 rounded-full bg-white/95 text-[11px] font-extrabold text-[#00A37B] shadow-sm">
+                      {pv.toLocaleString()} PV
+                    </span>
+                  )}
 
                   <button
                     type="button"
@@ -181,7 +197,9 @@ export default function ShopPage() {
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${theme.pill}`}>
                         {p.category || 'Ascend Wellness'}
                       </span>
-                      <span className="text-[11px] font-extrabold text-slate-400">{pv.toLocaleString()} PV</span>
+                      {user && (
+                        <span className="text-[11px] font-extrabold text-slate-400">{pv.toLocaleString()} PV</span>
+                      )}
                     </div>
                     <Link to={`/products/${p.id}`}>
                       <h3 className="font-extrabold text-slate-900 text-base leading-snug group-hover:text-[#FF5A36] transition line-clamp-2">
@@ -195,7 +213,9 @@ export default function ShopPage() {
                     <div>
                       <p className="text-xl font-black text-slate-900">RM {price.toLocaleString('en-MY', { minimumFractionDigits: 2 })}</p>
                       <p className="text-[11px] font-bold text-[#00A37B]">
-                        {isZh ? '5%–10% 复购回馈 · +7天入账' : '5%–10% Repurchase Rebate'}
+                        {user
+                          ? isZh ? '会员专享积分回馈' : 'Member Loyalty Points Eligible'
+                          : isZh ? '正品保障 · 快速配送' : 'Authentic · Fast Delivery'}
                       </p>
                     </div>
                     <Link to={`/products/${p.id}`} className="btn-primary !py-2 !px-5 !text-xs">

@@ -25,7 +25,6 @@ export function AppHeader() {
   const navLinks = [
     { to: '/', label: isZh ? '首页' : 'Home' },
     { to: '/shop', label: isZh ? '活力商城' : 'Shop' },
-    { to: '/membership', label: isZh ? 'AG 奖励计划' : 'AG Plan' },
     { to: '/merchants', label: isZh ? '商家入驻' : 'Mall Partners' },
   ]
 
@@ -36,8 +35,8 @@ export function AppHeader() {
         <span className="inline-flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
           {isZh
-            ? 'AG 官方奖励计划：5%–10% 推荐与复购回馈 • 5%/10% 团队绩效 • 3% 品牌大使奖 + 1% 大使辅导奖！'
-            : 'Official AG Plan: 5%–10% Introducer & Repurchase • 5%/10% Team Performance • 3% Brand Ambassador + 1% Mentorship!'}
+            ? '注册即送 RM10 迎新礼券 • 天然植萃活力营养与美肌系列 · 马来西亚全境快速配送！'
+            : 'SHARE, REGISTER & GET — Instant RM10 Welcome Voucher on Your First Order • Vibrant Wellness & Beauty Delivered Across Malaysia!'}
         </span>
       </div>
 

@@ -26,9 +26,9 @@ function getFallbackReply(query: string, isZh: boolean): string {
       return '推荐 **Seabuck Elixir 沙棘活力精华饮** 搭配 **Lumibiotics 透亮美肌益生饮**，由内而外焕发自然好气色！'
     }
     if (q.includes('奖金') || q.includes('代理') || q.includes('bp') || q.includes('ba') || q.includes('pv')) {
-      return '👑 **Ascend Group (AG) 官方奖励计划**：\n• 推荐奖与复购奖：M 5% / BP 8% / BA 10%（+7天入账）\n• 团队绩效（BP & BA）：第 1 代 5%、第 2 代 10%（压缩制，次月5号入账）\n• 品牌大使奖 (BA)：3% 团队业绩 + 1% 直属大使辅导奖！'
+      return '如需了解 Ascend Group 合作伙伴与市场计划，请登录您的会员中心或联系您的专属 Ascend 顾问为您一对一详细介绍！'
     }
-    return '您好！欢迎咨询 Ascend Group 官方 AI 顾问。您可以询问 Seabuck Elixir、Reviv C、Tribiotics、Fitobiotics、Lumibiotics 或 AG 官方奖励计划！'
+    return '您好！欢迎咨询 Ascend Group 官方 AI 顾问。您可以询问 Seabuck Elixir、Reviv C、Tribiotics、Fitobiotics、Lumibiotics 或会员礼券福利！'
   }
 
   if (q.includes('gut') || q.includes('digest') || q.includes('tribiotics') || q.includes('weight') || q.includes('fitobiotics')) {
@@ -38,16 +38,16 @@ function getFallbackReply(query: string, isZh: boolean): string {
     return 'For radiant glow and daily vitality, try **Seabuck Elixir**, **Reviv C**, and **Lumibiotics (Gut-to-Skin Support)** alongside our PureGlow Botanics skincare line!'
   }
   if (q.includes('plan') || q.includes('bonus') || q.includes('bp') || q.includes('ba') || q.includes('pv') || q.includes('commission')) {
-    return '👑 **Official Ascend Group (AG) Compensation Plan**:\n• 3 Ranks (Single-Order PV): Member (0–2,499 PV), Brand Partner (≥ 2,500 PV), Brand Ambassador (≥ 10,000 PV)\n• Introducer & Repurchase: 5% / 8% / 10% (+7 days)\n• Team Performance (BP & BA): 1st Gen 5%, 2nd Gen 10% (compressed, monthly 5th)\n• Brand Ambassador: 3% Breakaway Group + 1% 1st-Gen BA Mentorship!'
+    return 'Our partner & marketing plan is presented privately by Ascend Group representatives. Please sign in to your Member Portal or connect with your Ascend representative for a face-to-face walkthrough!'
   }
-  return 'Hello! I am your Ascend Group AI Advisor. Ask me about Seabuck Elixir, Reviv C, Tribiotics, Fitobiotics, Lumibiotics, or our Official AG Compensation Plan!'
+  return 'Hello! I am your Ascend Group AI Advisor. Ask me about Seabuck Elixir, Reviv C, Tribiotics, Fitobiotics, Lumibiotics, or your RM10 Welcome Voucher!'
 }
 
 export default function AIChatPage() {
   const { isZh } = useLanguage()
   const greeting = isZh
-    ? '您好！我是 Ascend Group AI 活力顾问 ✨ 请问想了解我们的官方营养套装、产品成分，还是 AG 奖励计划？'
-    : 'Hello! I am the Ascend Group AI Wellness Advisor ✨ Ask me about Seabuck Elixir, Tribiotics, Lumibiotics, or the Official AG Compensation Plan!'
+    ? '您好！我是 Ascend Group AI 活力顾问 ✨ 请问想了解我们的天然营养与美肌产品，还是 RM10 迎新礼券活动？'
+    : 'Hello! I am the Ascend Group AI Wellness Advisor ✨ Ask me about Seabuck Elixir, Tribiotics, Lumibiotics, or our RM10 Welcome Voucher!'
 
   const [messages, setMessages] = useState<Message[]>([{ role: 'ai', content: greeting }])
   const [input, setInput] = useState('')
@@ -65,8 +65,8 @@ export default function AIChatPage() {
   }, [messages])
 
   const quickPrompts = isZh
-    ? ['Seabuck Elixir 有什么功效？', '如何晋升 Brand Partner (BP)？', '肠道健康推荐哪一款？']
-    : ['Tell me about Seabuck Elixir & Tribiotics', 'How do I qualify for Brand Partner (BP)?', 'Explain the AG 5 incentives']
+    ? ['Seabuck Elixir 有什么功效？', '肠道健康推荐哪一款？', '如何领取 RM10 迎新礼券？']
+    : ['Tell me about Seabuck Elixir & Tribiotics', 'Best products for skin glow?', 'How do I claim my RM10 Welcome Voucher?']
 
   async function sendMessage(textToSend?: string) {
     const msg = (textToSend || input).trim()

@@ -20,8 +20,8 @@ export function AIChatWidget({ isOpen, onClose, onOpen }: { isOpen?: boolean; on
   }
 
   const greeting = isZh
-    ? '您好！我是 Ascend Group AI 顾问 ✨ 请问想了解产品还是 AG 奖励计划？'
-    : 'Hi! I am your Ascend Group AI Advisor ✨ Ask me about Seabuck Elixir, Tribiotics, or our Official AG Compensation Plan!'
+    ? '您好！我是 Ascend Group AI 顾问 ✨ 请问想了解我们的营养产品还是迎新礼券？'
+    : 'Hi! I am your Ascend Group AI Advisor ✨ Ask me about Seabuck Elixir, Tribiotics, Lumibiotics, or our RM10 Welcome Voucher!'
 
   const [messages, setMessages] = useState<Message[]>([{ role: 'ai', content: greeting }])
   const [input, setInput] = useState('')
@@ -51,8 +51,8 @@ export function AIChatWidget({ isOpen, onClose, onOpen }: { isOpen?: boolean; on
           content:
             res?.reply ||
             (isZh
-              ? '感谢咨询！您可以前往活力商城查看 Seabuck Elixir、Tribiotics 与 5 大官方 AG 晋升套装。'
-              : 'Thanks for asking! Explore Seabuck Elixir, Tribiotics, Lumibiotics, and our official BP/BA packages in the Ascend Shop.'),
+              ? '感谢咨询！您可以前往活力商城查看 Seabuck Elixir、Tribiotics 与美肌系列。'
+              : 'Thanks for asking! Explore Seabuck Elixir, Tribiotics, Lumibiotics, and our beauty collection in the Ascend Shop.'),
         },
       ])
     } catch {

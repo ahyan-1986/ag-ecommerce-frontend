@@ -69,18 +69,28 @@ export default function ProductDetailPage() {
   const displayBV = v?.bv ?? displayPV
   const orderPV = displayPV * qty
 
-  const highlights = isZh
+  const highlights = user
+    ? isZh
+      ? [
+          '100% 精选植物营养配方，严选高品质原料',
+          `单件累积 ${displayPV.toLocaleString()} PV 与等额积分`,
+          '支持会员积分抵扣与日常回馈福利',
+        ]
+      : [
+          '100% quality-tested botanical wellness & beauty formulation',
+          `Earns ${displayPV.toLocaleString()} PV & Loyalty Points per pack`,
+          'Eligible for Member Loyalty Points & Voucher redemptions',
+        ]
+    : isZh
     ? [
         '100% 精选植物营养配方，严选高品质原料',
-        `单件累积 ${displayPV.toLocaleString()} PV 与等额积分`,
-        '复购即享 5%–10% 个人复购回馈（+7 天日结）',
-        '单笔满 2,500 PV 晋升品牌合伙人 (BP)，满 10,000 PV 晋升品牌大使 (BA)',
+        '零添加蔗糖，适合日常活力补给',
+        '马来西亚全境快速配送，正品保障',
       ]
     : [
         '100% quality-tested botanical wellness & beauty formulation',
-        `Earns ${displayPV.toLocaleString()} PV & Loyalty Redemption Points per pack`,
-        'Repeat purchases earn 5%–10% Personal Rebate (+7 days settlement)',
-        'Single order ≥ 2,500 PV qualifies for Brand Partner (BP); ≥ 10,000 PV for Brand Ambassador (BA)',
+        'Crafted for clean daily energy and radiant vitality',
+        'Authentic guarantee with fast delivery across Malaysia',
       ]
 
   return (
@@ -100,9 +110,11 @@ export default function ProductDetailPage() {
           <div className="sticky top-28 space-y-4">
             <div className="relative aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-emerald-50 border-2 border-orange-100 shadow-soft p-5">
               <img src={displayImage} alt={displayTitle} className="w-full h-full object-cover rounded-2xl" />
-              <span className="absolute top-6 left-6 px-3 py-1 rounded-full bg-white/95 text-xs font-extrabold text-[#00A37B] shadow-sm flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 text-[#FFB800]" /> {displayPV.toLocaleString()} PV
-              </span>
+              {user && (
+                <span className="absolute top-6 left-6 px-3 py-1 rounded-full bg-white/95 text-xs font-extrabold text-[#00A37B] shadow-sm flex items-center gap-1">
+                  <Sparkles className="h-3.5 w-3.5 text-[#FFB800]" /> {displayPV.toLocaleString()} PV
+                </span>
+              )}
               <span className="absolute bottom-6 right-6 bg-white/95 text-[#FF5A36] text-[11px] font-extrabold px-3 py-1 rounded-full flex items-center gap-1 shadow-sm border border-orange-100">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#00C896]" /> Ascend Authentic
               </span>
@@ -154,23 +166,25 @@ export default function ProductDetailPage() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-orange-200/60 text-xs">
-              <span className="px-3 py-1 rounded-full font-extrabold bg-[#FF5A36] text-white">
-                PV {displayPV.toLocaleString()}
-              </span>
-              <span className="px-3 py-1 rounded-full font-extrabold bg-[#00C896] text-white">
-                BV {displayBV.toLocaleString()}
-              </span>
-              {orderPV >= 10000 ? (
-                <span className="px-3 py-1 rounded-full font-extrabold bg-amber-100 text-amber-800">
-                  Qualifies for Brand Ambassador (BA)
+            {user && (
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-orange-200/60 text-xs">
+                <span className="px-3 py-1 rounded-full font-extrabold bg-[#FF5A36] text-white">
+                  PV {displayPV.toLocaleString()}
                 </span>
-              ) : orderPV >= 2500 ? (
-                <span className="px-3 py-1 rounded-full font-extrabold bg-orange-100 text-[#E84420]">
-                  Qualifies for Brand Partner (BP)
+                <span className="px-3 py-1 rounded-full font-extrabold bg-[#00C896] text-white">
+                  BV {displayBV.toLocaleString()}
                 </span>
-              ) : null}
-            </div>
+                {orderPV >= 10000 ? (
+                  <span className="px-3 py-1 rounded-full font-extrabold bg-amber-100 text-amber-800">
+                    Qualifies for Brand Ambassador (BA)
+                  </span>
+                ) : orderPV >= 2500 ? (
+                  <span className="px-3 py-1 rounded-full font-extrabold bg-orange-100 text-[#E84420]">
+                    Qualifies for Brand Partner (BP)
+                  </span>
+                ) : null}
+              </div>
+            )}
           </div>
 
           {/* Highlights */}
@@ -210,7 +224,7 @@ export default function ProductDetailPage() {
             </div>
 
             <div className="flex items-center justify-between text-xs text-slate-600 border-t border-orange-100 pt-3">
-              <span>{isZh ? '订单总额' : 'Total Amount'} ({orderPV.toLocaleString()} PV)</span>
+              <span>{isZh ? '订单总额' : 'Total Amount'}{user ? ` (${orderPV.toLocaleString()} PV)` : ''}</span>
               <strong className="text-lg font-black text-slate-900">
                 RM {(displayRetail * qty).toLocaleString('en-MY', { minimumFractionDigits: 2 })}
               </strong>
@@ -243,7 +257,7 @@ export default function ProductDetailPage() {
             <div className="flex border-b border-orange-100 text-xs font-extrabold">
               {[
                 { key: 'info' as const, label: isZh ? '产品说明' : 'Product Info' },
-                { key: 'rewards' as const, label: isZh ? 'AG 奖励说明' : 'AG Plan Rewards' },
+                ...(user ? [{ key: 'rewards' as const, label: isZh ? '会员积分说明' : 'Member Points' }] : []),
                 { key: 'shipping' as const, label: isZh ? '配送说明' : 'Shipping' },
               ].map((tb) => (
                 <button
